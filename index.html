@@ -102,7 +102,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw}
 #toast.show{opacity:1}
 .rules li{margin:4px 0}
-.fade{animation:fade .5s ease}
+.anim .fade{animation:fade .5s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -139,6 +139,47 @@ function join(S,pid,name,host){
  S.players.push({id:pid,name:nm,host:!!host,role:null,alive:true,cause:null,conn:true});
  if(S.autoW)S.settings.wolves=suggest(S.players.length);
  return{ok:true};
+}
+const BOTN=['บอทหมูกรอบ','บอทไข่เจียว','บอทส้มตำ','บอทชาเย็น','บอทข้าวมัน','บอทกะเพรา','บอทต้มยำ','บอทหมูปิ้ง','บอทโรตี','บอทขนมครก','บอทโจ๊ก','บอทลาบ','บอทมะม่วง','บอทบะหมี่','บอทปาท่องโก๋'];
+function addBot(S){
+ if(S.players.length>=16)return false;
+ const nm=BOTN.find(n=>!S.players.some(p=>p.name===n))||('บอท '+(S.players.length+1));
+ S.players.push({id:'bot'+Math.random().toString(36).slice(2,9),name:nm,host:false,bot:true,role:null,alive:true,cause:null,conn:true});
+ if(S.autoW)S.settings.wolves=suggest(S.players.length);
+ return true;
+}
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function botTick(S,now){
+ const ph=S.phase,go=()=>Math.random()<.3;let ch=false;
+ if(ph==='roles'){for(const b of S.players)if(b.bot&&!S.ready[b.id]&&go()){act(S,b.id,{a:'ready'},now);ch=true;if(S.phase!=='roles')break}return ch}
+ const bots=alive(S).filter(p=>p.bot);if(!bots.length)return false;
+ if(ph==='night'){
+  for(const b of bots){if(S.phase!=='night')break;if(!go())continue;const N=S.night,al=alive(S);
+   if(b.role==='wolf'){
+    const mates=al.filter(p=>p.role==='wolf'&&p.id!==b.id&&N.wolf[p.id]);
+    const t=(mates.find(p=>!p.bot)||mates[0]);let tgt=t?N.wolf[t.id]:(N.wolf[b.id]||(pickR(al.filter(p=>p.role!=='wolf'))||{}).id);
+    if(tgt&&N.wolf[b.id]!==tgt){act(S,b.id,{a:'night',id:tgt},now);ch=true}
+   }else if(!N.done[b.id]){
+    let c=al;if(b.role==='seer'){const seen=(S.seen[b.id]||[]).map(x=>x.id);c=al.filter(p=>p.id!==b.id&&!seen.includes(p.id));if(!c.length)c=al.filter(p=>p.id!==b.id)}
+    else if(b.role==='doctor')c=al.filter(p=>p.id!==S.lastProtect);
+    const t=pickR(c);if(t){act(S,b.id,{a:'night',id:t.id},now);ch=true}
+   }}
+  return ch;
+ }
+ if(ph==='vote'){
+  for(const b of bots){if(S.phase!=='vote')break;if(S.votes[b.id]||!go())continue;
+   const al=alive(S).filter(p=>p.id!==b.id);let t=null;
+   if(b.role==='wolf')t=pickR(al.filter(p=>p.role!=='wolf'));
+   else{const known=(S.seen[b.id]||[]).find(x=>x.wolf&&al.some(p=>p.id===x.id));
+    if(known)t=al.find(p=>p.id===known.id);
+    else if(Math.random()<.1)t=null;
+    else{const cnt={};Object.entries(S.votes).forEach(([v,x])=>{if(x!=='skip'&&x!==b.id)cnt[x]=(cnt[x]||0)+1});
+     const top=Object.entries(cnt).sort((a,c)=>c[1]-a[1])[0];t=top&&Math.random()<.6?al.find(p=>p.id===top[0]):pickR(al)}}
+   act(S,b.id,{a:'vote',id:t?t.id:'skip'},now);ch=true}
+  return ch;
+ }
+ if(ph==='hunter'){const b=P(S,S.hunter);if(b&&b.bot&&go()){const c=alive(S).filter(p=>p.id!==b.id&&(b.role!=='wolf'||p.role!=='wolf'));const t=pickR(c);act(S,b.id,{a:'shoot',id:t?t.id:'skip'},now);return true}}
+ return false;
 }
 function comp(S){
  const s=S.settings,n=S.players.length,sp=s.wolves+s.seer+s.doctor+s.hunter,vill=n-sp;let err='';
@@ -205,6 +246,7 @@ function act(S,pid,m,now){
  const me=P(S,pid);if(!me||!m)return false;const host=me.host;
  switch(m.a){
  case'set':{if(!host||S.phase!=='lobby'||!LIM[m.k])return false;const[lo,hi]=LIM[m.k];S.settings[m.k]=Math.max(lo,Math.min(hi,Math.round(+m.v)||0));if(m.k==='wolves')S.autoW=false;return true}
+ case'addBot':if(!host||S.phase!=='lobby')return false;return addBot(S);
  case'kick':{if(!host||S.phase!=='lobby'||m.id===pid)return false;const i=S.players.findIndex(p=>p.id===m.id);if(i<0)return false;S.players.splice(i,1);if(S.autoW)S.settings.wolves=suggest(S.players.length);return true}
  case'start':if(!host||S.phase!=='lobby'||!comp(S).ok)return false;start(S);return true;
  case'ready':if(S.phase!=='roles')return false;S.ready[pid]=1;if(S.players.every(p=>S.ready[p.id]))startNight(S);return true;
@@ -222,13 +264,13 @@ function act(S,pid,m,now){
  }
  return false;
 }
-function tick(S,now){if(S.phase==='day'&&now>=S.deadline){startVote(S);return true}return false}
+function tick(S,now){let ch=false;if(S.phase==='day'&&now>=S.deadline){startVote(S);ch=true}return botTick(S,now)||ch}
 function view(S,pid,now){
  const me=P(S,pid);if(!me)return{gone:true};
  const ph=S.phase,end=ph==='end',ghost=!me.alive&&ph!=='lobby',iw=me.role==='wolf'&&ph!=='lobby';
  const v={code:S.code,phase:ph,round:S.round,hostNow:now,deadline:S.deadline,settings:S.settings,comp:comp(S),news:S.news,log:S.log,winner:S.winner,
   me:{id:me.id,name:me.name,host:me.host,role:ph==='lobby'?null:me.role,alive:me.alive},
-  players:S.players.map(p=>({id:p.id,name:p.name,host:p.host,alive:p.alive,conn:p.conn,cause:p.cause,
+  players:S.players.map(p=>({id:p.id,name:p.name,host:p.host,bot:!!p.bot,alive:p.alive,conn:p.conn,cause:p.cause,
    role:ph!=='lobby'&&(p.id===pid||end||ghost||(!p.alive&&S.settings.reveal)||(iw&&p.role==='wolf'))?p.role:null}))};
  if(ph==='roles'){v.ready=Object.keys(S.ready)}
  if(ph==='night'){const N=S.night,a=alive(S);
@@ -326,7 +368,7 @@ function hostConn(c){
 }
 function changed(){
  if(!S)return;const now=Date.now();
- S.players.forEach(p=>p.conn=p.id===myId||!!(conns[p.id]&&conns[p.id].open));
+ S.players.forEach(p=>p.conn=p.bot||p.id===myId||!!(conns[p.id]&&conns[p.id].open));
  for(const[pid,c]of Object.entries(conns)){
   if(!S.players.some(p=>p.id===pid)){try{c.send({t:'err',e:'คุณถูกเชิญออกจากห้อง'})}catch(e){}delete conns[pid];setTimeout(()=>{try{c.close()}catch(e){}},800);continue}
   if(c.open)try{c.send({t:'view',v:G.view(S,pid,now)})}catch(e){}
@@ -395,6 +437,7 @@ function grid(v,o){o=o||{};
  return `<div class="grid">${v.players.map(p=>{
   const can=o.can?o.can(p):false,on=o.on&&o.on(p),tags=[].concat(o.tags?o.tags(p):[]).filter(Boolean);
   if(p.role&&p.id!==v.me.id&&!o.noRole)tags.unshift(`<span class="tag ${p.role==='wolf'?'red':''}">${R(p.role).n}</span>`);
+  if(p.bot)tags.unshift('<span class="tag">บอท</span>');
   if(!p.alive)tags.push(`<span class="tag">${p.cause==='vote'?'ถูกโหวตออก':p.cause==='shot'?'ถูกยิง':'ตายแล้ว'}</span>`);
   return `<${can?'button':'div'} class="pc ${o.kick&&!p.host?'k':''} ${can?'can':''} ${on?'on':''} ${p.alive?'':'dead'}" ${can?`data-a="${o.act}" data-id="${esc(p.id)}"`:''}>
    ${p.host?'<span class="crown">เจ้าห้อง</span>':''}<span class="dot ${p.conn?'':'off'}" title="${p.conn?'ออนไลน์':'หลุด'}"></span>
@@ -406,7 +449,8 @@ function lobby(v){
  const step=(k,label,val,d,show)=>`<span>${label}</span><span class="step">${h?`<button class="btn" data-a="set" data-k="${k}" data-v="${s[k]-d}" aria-label="ลด">−</button>`:''}<b>${show||val}</b>${h?`<button class="btn" data-a="set" data-k="${k}" data-v="${s[k]+d}" aria-label="เพิ่ม">+</button>`:''}</span>`;
  const tog=(k,label)=>`<span>${label}</span>${h?`<button class="btn tog ${s[k]?'on':''}" data-a="set" data-k="${k}" data-v="${s[k]?0:1}">${s[k]?'เปิด':'ปิด'}</button>`:`<b>${s[k]?'มี':'ไม่มี'}</b>`}`;
  return `<section class="panel share fade"><div><div class="note">รหัสห้อง</div><div class="big">${esc(v.code)}</div></div><button class="btn" data-a="copy" data-url="${esc(url)}">คัดลอกลิงก์ชวนเพื่อน</button></section>
- <h3>ผู้เล่น ${v.players.length} คน</h3>${grid(v,{kick:h,noRole:true})}
+ <div class="row" style="justify-content:space-between"><h3 style="margin:0">ผู้เล่น ${v.players.length} คน</h3>${h?`<button class="btn sm" data-a="addBot" ${v.players.length>=16?'disabled':''}>+ เพิ่มบอท</button>`:''}</div>${grid(v,{kick:h,noRole:true})}
+ ${h&&v.players.some(p=>p.bot)?'<p class="note">บอทเล่นแบบสุ่ม ไม่คุย ใช้ลองระบบหรือเติมคนให้ครบ แตะ × เพื่อเอาบอทออก</p>':''}
  <section class="panel"><h3>ตั้งค่าเกม</h3><div class="set">
   ${step('wolves','มนุษย์หมาป่า',s.wolves,1)}${tog('seer','หมอดู')}${tog('doctor','หมอ')}${tog('hunter','นายพราน')}
   <span>ชาวบ้านธรรมดา</span><b style="text-align:center">${c.vill}</b>
@@ -481,7 +525,7 @@ function body(v){
 function render(){
  const v=V;if(!v)return;
  if(v.gone){stop();home('คุณไม่ได้อยู่ในห้องนี้แล้ว');return}
- if(v.phase!==lastPhase){cue(v.phase);if(lastPhase)window.scrollTo(0,0);if(v.phase==='roles'||v.phase==='lobby')showRole=false;lastPhase=v.phase}
+ if(v.phase!==lastPhase){app.classList.add('anim');clearTimeout(render.t);render.t=setTimeout(()=>app.classList.remove('anim'),700);cue(v.phase);if(lastPhase)window.scrollTo(0,0);if(v.phase==='roles'||v.phase==='lobby')showRole=false;lastPhase=v.phase}
  document.body.className=DAYISH.includes(v.phase)||(v.phase==='end'&&v.winner==='village')?'day':'night';
  const ph={lobby:'ห้องรอ',roles:'แจกบทบาท',night:'กลางคืน',dawn:'เช้า',day:'กลางวัน',vote:'โหวต',verdict:'ผลโหวต',hunter:'นายพราน',shot:'นายพราน',end:'จบเกม'}[v.phase];
  app.innerHTML=`<header class="top"><div class="code">ห้อง <b>${esc(v.code)}</b> · ${ph}</div><div class="tools">
