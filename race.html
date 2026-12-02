@@ -259,6 +259,44 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .s7 .cw{width:24%}.s7 .trophy{width:16%}
 .howlist{margin:8px 0 0;padding-left:20px}.howlist li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== v3: อ่านง่ายขึ้น ===== */
+#app.wide{max-width:1180px;padding:8px 8px 60px}
+.gl{display:block}
+@media (min-width:900px){.gl{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}.gl .side{position:sticky;top:8px;max-height:100vh;overflow:auto}.gmain{max-width:calc(100vh - 190px);min-width:460px;margin:0 auto;width:100%}}
+.pstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.pchip{flex:none;display:flex;align-items:center;gap:6px;background:#ffffff14;color:#f3ead2;border-radius:99px;padding:3px 12px 3px 3px;border:2px solid transparent;font-size:14px;font-weight:600;transition:.3s}
+.pchip .ava{width:28px;background:#fff;border-radius:50%;padding:2px}
+.pchip .coins{color:#ffd56a;font-size:13px}
+.pchip.now{background:var(--acc);color:#fff;border-color:#fff;box-shadow:0 0 16px #ffb27a}
+.pchip.now .coins{color:#fff}
+.turnbar{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:8px 12px;margin:0 0 8px;font:600 18px Mitr,sans-serif;background:#ffffff18;color:#f3ead2;text-align:center}
+.turnbar .ava{width:34px;background:#fff;border-radius:50%;padding:2px}
+.turnbar.me{background:var(--acc);color:#fff;animation:glow 1.4s ease-in-out infinite}
+.board.myturn{box-shadow:0 0 0 4px var(--acc),0 0 34px #ffb27a,inset 0 0 0 4px #3d7533}
+.cell span{font-size:12px}
+.tok .rk{position:absolute;right:-4%;bottom:-2%;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#2a2118;color:#fff;font:600 11px/15px Mitr,sans-serif;text-align:center;border:1.5px solid #fff}
+.tok .rk.r1{background:var(--gold);color:#2a2118}
+.tok.moving{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #ffd56a)}
+.tok .crown{top:-30%}
+.mid .who{font:600 13px Mitr,sans-serif;background:#2a2118b0;border-radius:99px;padding:1px 10px}
+.mid .bigcat{width:56px;filter:drop-shadow(0 2px 2px #0006)}
+.mid .bigcat.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .6s both}
+.mid .go{font:600 18px Mitr,sans-serif;text-shadow:0 2px 4px #000c}
+.can .lbl{font:600 11px Mitr,sans-serif;color:#2a2118;align-self:center;margin-right:2px}
+.ranks{background:var(--card);border-radius:14px;padding:8px;margin-top:8px}
+.ranks h4{margin:0 0 4px;font:600 14px Mitr,sans-serif}
+.ranks .rr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ranks .rr>div{display:flex;flex-direction:column;align-items:center;text-align:center;font:600 13px Mitr,sans-serif;line-height:1.15;border-radius:10px;padding:4px 2px;background:#fff}
+.ranks .rr>div.r1{background:#fff1c7}
+.ranks svg{width:36px}
+.ranks .no{font-size:15px}
+.ranks .st{font:500 11px Sarabun,sans-serif;color:var(--mute)}
+.ranks .st b{color:var(--acc)}
+.callout{position:fixed;top:10px;left:50%;z-index:58;background:#2a2118f2;color:#fff;border-radius:18px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:10px;font:600 17px/1.25 Mitr,sans-serif;box-shadow:0 8px 24px #0009;border:2px solid #ffd56a;animation:callin 3.4s forwards;max-width:94vw;pointer-events:none}
+.callout svg{width:46px;flex:none}
+.callout small{display:block;font:500 13px Sarabun,sans-serif;color:#ffd56a}
+@keyframes callin{0%{transform:translate(-50%,-110px)}8%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-110px)}}
+.banner.sm{font-size:48px;top:40%}
 </style>
 </head>
 <body>
@@ -391,7 +429,7 @@ function botMove(S,b){
  opts.sort((x,y)=>y.ev-x.ev);return opts[0].m}
 function tick(S,now){
  if(S.phase!=='play')return false;const p=S.players[S.turn];if(!p)return false;
- if(p.bot&&now-S.turnAt>2300){return act(S,p.id,botMove(S,p),now)}
+ if(p.bot&&now-S.turnAt>3000){return act(S,p.id,botMove(S,p),now)}
  if(!p.conn&&now-S.turnAt>20000){log(S,'⏱️ '+p.name+' หลุด ระบบทอยให้แทน');return act(S,p.id,{a:'roll'},now)}
  return false}
 function view(S,pid,now){
@@ -621,6 +659,7 @@ function home(msg){
  stop();isHost=false;status='';homeMsg=msg||'';screen='home';ui.sheet=null;ui.mode=null;
  drawHome()}
 function drawHome(){
+ app.classList.remove('wide');
  const saved=hostSaved();
  const code=typedCode??(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
  app.innerHTML=`<div class="top"><a href="./">← เมนูเกม</a><button class="btn sm" data-h="mute">${muted?'🔇':'🔊'}</button></div>
@@ -645,7 +684,7 @@ function render(){
 function topbar(){return`<div class="top"><span>ห้อง <b>${esc(V.code)}</b>${V.phase==='play'?' · รอบ '+V.round:''}</span><span class="btns"><button class="btn sm" data-h="howto">📖</button><button class="btn sm" data-h="mute">${muted?'🔇':'🔊'}</button><button class="btn sm" data-h="leave">ออก</button></span></div>${status?`<div class="status">${esc(status)}</div>`:''}`}
 const avatar=i=>`<span class="ava">${catSVG(G.IDS[i%5])}</span>`;
 function lobby(){
- const me=V.me,host=me.host,known=seenPlayers||new Set();
+ app.classList.remove('wide');const me=V.me,host=me.host,known=seenPlayers||new Set();
  screen='lobby';
  app.innerHTML=`${topbar()}
  <section class="panel" style="text-align:center"><p class="sub">ชวนเพื่อนเข้าห้อง ด้วยรหัส</p><div class="code">${esc(V.code)}</div>
@@ -659,8 +698,9 @@ function lobby(){
 const nameOf=pid=>(V.players.find(p=>p.id===pid)||{}).name||'?';
 const isMyTurn=()=>V.phase==='play'&&V.players[V.turn]&&V.players[V.turn].id===V.me.id;
 function rc(i){if(i<=4)return[0,i];if(i<=8)return[i-4,4];if(i<=12)return[4,12-i];return[16-i,0]}
-function cellXY(i,h,n){const[r,c]=rc(i);return[c*.2+.045+(n>1?(h%2?.03:-.005):.03),r*.2+.095-h*.027]}
-function finXY(k,n){return[.445+(k-(n-1)/2)*.12,.44]}
+function tokW(n){return Math.min(.117,.182/(1+.42*(n-1)))/.9}
+function cellXY(i,h,n){const[r,c]=rc(i),w=tokW(n),th=w*.9,zig=n>1?(h%2?.022:-.022):0;return[c*.2+.1-w/2+zig+.004,r*.2+.193-th-h*th*.42,w]}
+function finXY(k,n){return[.5-.06+(k-(n-1)/2)*.13,.44,.12]}
 function posOf(id){const fi=V.fin.indexOf(id);if(fi>=0){const n=V.fin.length;return{i:G.LEN,h:fi,xy:finXY(n-1-fi,n)}}
  for(let i=0;i<G.LEN;i++){const h=V.cells[i].indexOf(id);if(h>=0)return{i,h,xy:cellXY(i,h,V.cells[i].length)}}return{i:0,h:0,xy:[0,0]}}
 
@@ -672,68 +712,87 @@ function boardHTML(){
  const L=V.last;
  if(V.phase==='end')return h+`<div class="mid">${parkSVG()}<div class="rd" style="position:absolute;top:8px;left:0;right:0">🏁 เข้าเส้นชัย!</div></div>`;
  const fresh=L&&L.seq!==seenLast&&seenLast;
- return h+`<div class="mid">${parkSVG()}<div class="rd">รอบที่ ${V.round}</div>
-  <div class="dicebox">${tinSVG().replace('class="tin"',`class="tin ${fresh?'shake':''}"`)}${L?`<div class="die ${fresh?'roll':''}" style="background:${CAT[L.cat].c};color:${L.cat==='k'?'#fff':'#2a2118'}">${L.v}</div>`:''}</div>
-  ${L?`<div class="rd" style="font-size:13px">${esc(G.CN[L.cat])} วิ่ง ${L.v} ช่อง</div>`:'<div class="rd" style="font-size:13px">เขย่ากระป๋องเพื่อเริ่ม!</div>'}
-  <div class="can" title="แมวที่ยังไม่ได้วิ่งรอบนี้">${G.IDS.map(i=>`<span class="${V.pool.includes(i)?'':'used'}">${catSVG(i)}</span>`).join('')}</div></div>`}
+ return h+`<div class="mid">${parkSVG()}<div class="rd">รอบที่ ${V.round} · วิ่งแล้ว ${5-V.pool.length}/5 ตัว</div>
+  ${L?`<div class="who">${esc(nameOf(L.pid))} เขย่าได้</div>`:''}
+  <div class="dicebox">${tinSVG().replace('class="tin"',`class="tin ${fresh?'shake':''}"`)}${L?`<div class="die ${fresh?'roll':''}" style="background:${CAT[L.cat].c};color:${L.cat==='k'?'#fff':'#2a2118'}">${L.v}</div><span class="bigcat ${fresh?'pop':''}">${catSVG(L.cat)}</span>`:''}</div>
+  ${L?`<div class="go">${esc(G.CN[L.cat])} วิ่ง ${L.v} ช่อง!</div>`:'<div class="go" style="font-size:14px">เขย่ากระป๋องเพื่อเริ่ม!</div>'}
+  <div class="can" title="แมวที่ยังไม่ได้วิ่งรอบนี้"><span class="lbl">ยังไม่วิ่ง:</span>${V.pool.length?V.pool.map(i=>`<span>${catSVG(i)}</span>`).join(''):'<span class="lbl">ครบแล้ว</span>'}</div></div>`}
 
-const STEP=280;
+const STEP=340;
 function placeToks(board){
  const L=V.last,fresh=L&&L.seq!==seenLast&&seenLast&&lastPos&&lastPos[L.cat];
- const lead=V.phase==='play'?G.ranking(V.cells,V.fin)[0]:V.result?V.result.rank[0]:null;
- const now={},base=fresh?lastPos[L.cat]:null;
+ const rank=V.phase==='play'||V.phase==='end'?G.ranking(V.cells,V.fin):[];
+ const now={},base=fresh?lastPos[L.cat]:null,group=[];
+ if(fresh)for(const id of G.IDS){const o=lastPos[id];if(o&&o.i===base.i&&o.h>=base.h)group.push(id)}
+ group.sort((x,y)=>lastPos[x].h-lastPos[y].h);
  G.IDS.forEach(id=>{
   let el=board.querySelector('.tok[data-c="'+id+'"]');
-  if(!el){el=document.createElement('div');el.className='tok';el.dataset.c=id;el.innerHTML=catSVG(id)+CROWN;board.appendChild(el)}
-  const p=now[id]=posOf(id),[x,y]=p.xy;
-  el.classList.toggle('lead',id===lead);
+  if(!el){el=document.createElement('div');el.className='tok';el.dataset.c=id;el.innerHTML=catSVG(id)+CROWN+'<span class="rk"></span>';board.appendChild(el)}
+  const p=now[id]=posOf(id),[x,y,w]=p.xy,rk=rank.indexOf(id)+1;
+  el.classList.toggle('lead',rk===1);
+  const b=el.querySelector('.rk');b.textContent=rk||'';b.className='rk'+(rk===1?' r1':'');
   el.style.zIndex=String(20+Math.round(p.h)+(p.i===G.LEN?50:0));
-  const old=fresh&&lastPos[id];
-  const inGroup=old&&old.i===base.i&&old.h>=base.h;
-  if(inGroup&&!RM)hopAnim(el,id,old,p,old.h-base.h,L,base);
+  el.style.width=(w*100)+'%';
+  if(group.includes(id)&&!RM)hopAnim(el,id,lastPos[id],p,group.indexOf(id),L,base,group.length);
   else{el.style.left=(x*100)+'%';el.style.top=(y*100)+'%'}});
+ if(fresh)callout(L,group);
  lastPos=now}
-function hopAnim(el,id,old,p,gi,L,base){
+function callout(L,group){
+ const bd=$('#board');if(bd){const r=bd.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+40)bd.scrollIntoView({behavior:RM?'auto':'smooth',block:r.height>innerHeight?'start':'center'})}
+ document.querySelectorAll('.callout').forEach(e=>e.remove());
+ const d=document.createElement('div');d.className='callout';
+ const carry=group.filter(c=>c!==L.cat);
+ d.innerHTML=`${catSVG(L.cat)}<div>🎲 ${esc(nameOf(L.pid))} เขย่าได้<br><span style="color:${L.cat==='k'?'#ffd56a':CAT[L.cat].c}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}${L.item?`<small>${L.item>0?'🐟 เจอปลาทู วิ่งต่อ +1':'💦 โดนฉีดน้ำ ถอย −1 ไปอยู่ใต้กอง'}</small>`:''}</div>`;
+ document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function hopAnim(el,id,old,p,gi,L,base,gn){
  const pts=[],land=base.i+L.v;
  for(let s=base.i+1;s<=land;s++){if(s>=G.LEN){pts.push('F');break}pts.push(s)}
  if(L.item&&land<G.LEN)pts.push(L.item>0?(land+1>=G.LEN?'F':land+1):land-1);
- const xy=s=>s==='F'?[.445,.44-gi*.027]:cellXY(s,gi,gi?2:1);
+ const xy=s=>s==='F'?[.44,.44-gi*.05]:cellXY(s,gi,gn);
  const path=pts.map(xy);path[path.length-1]=p.xy;
- const n=path.length,frames=[{left:old.xy[0]*100+'%',top:old.xy[1]*100+'%',transform:'none',offset:0}];
+ const n=path.length,delay=500,frames=[{left:old.xy[0]*100+'%',top:old.xy[1]*100+'%',transform:'none',offset:0}];
  let prev=old.xy;
  path.forEach((q,k)=>{const back=L.item<0&&k===n-1;
-  frames.push({left:(prev[0]+q[0])*50+'%',top:(prev[1]+q[1])*50+'%',transform:back?'translateY(-15%) rotate(-12deg)':'translateY(-55%) rotate(-6deg)',offset:(k+.5)/n});
+  frames.push({left:(prev[0]+q[0])*50+'%',top:(prev[1]+q[1])*50+'%',transform:back?'translateY(-15%) rotate(-12deg)':'translateY(-60%) rotate(-6deg)',offset:(k+.5)/n});
   frames.push({left:q[0]*100+'%',top:q[1]*100+'%',transform:'none',offset:(k+1)/n});prev=q});
- el.style.transition='none';el.style.left=p.xy[0]*100+'%';el.style.top=p.xy[1]*100+'%';
- const a=el.animate(frames,{duration:n*STEP,easing:'linear'});a.onfinish=a.oncancel=()=>{el.style.transition=''};
+ el.style.transition='none';el.style.left=p.xy[0]*100+'%';el.style.top=p.xy[1]*100+'%';el.classList.add('moving');el.style.zIndex='95';
+ const a=el.animate(frames,{duration:n*STEP,delay,easing:'linear',fill:'backwards'});
+ const done=()=>{el.style.transition='';setTimeout(()=>el.classList.remove('moving'),900);el.style.zIndex=String(20+p.h+(p.i===G.LEN?50:0))};a.onfinish=done;a.oncancel=done;
  if(gi===0){const board=el.parentElement;
-  path.forEach((q,k)=>setTimeout(()=>{if(!el.isConnected)return;const[cx,,r]=ctr(el);FX.dust(cx,r.bottom-2);SND.hop()},(k+1)*STEP));
-  const endT=n*STEP;
-  if(L.item>0)setTimeout(()=>{if(!el.isConnected)return;const[cx,cy]=ctr(el);FX.sparkle(cx,cy);SND.coin()},(n-1)*STEP);
-  if(L.item<0)setTimeout(()=>{if(!el.isConnected)return;const[cx,cy]=ctr(el);FX.splash(cx,cy);SND.splash();board.classList.remove('shake');void board.offsetWidth;board.classList.add('shake')},(n-1)*STEP);
-  setTimeout(()=>{if(el.isConnected)SND.meow()},endT)}}
+  path.forEach((q,k)=>setTimeout(()=>{if(!el.isConnected)return;const[cx,,r]=ctr(el);FX.dust(cx,r.bottom-2);SND.hop()},delay+(k+1)*STEP));
+  if(L.item>0)setTimeout(()=>{if(!el.isConnected)return;const[cx,cy]=ctr(el);FX.sparkle(cx,cy);SND.coin()},delay+(n-1)*STEP);
+  if(L.item<0)setTimeout(()=>{if(!el.isConnected)return;const[cx,cy]=ctr(el);FX.splash(cx,cy);SND.splash();board.classList.remove('shake');void board.offsetWidth;board.classList.add('shake')},delay+(n-1)*STEP);
+  setTimeout(()=>{if(el.isConnected)SND.meow()},delay+n*STEP)}}
+function ranksHTML(){
+ if(V.phase!=='play')return'';const r=G.ranking(V.cells,V.fin);
+ return`<div class="ranks"><h4>📊 อันดับตอนนี้ (ตัวบนสุดของกองนำ)</h4><div class="rr">${r.map((id,k)=>{const p=posOf(id);let st=p.i>=G.LEN?'เข้าเส้นชัย':'ช่อง '+p.i;
+  if(p.i<G.LEN&&p.h>0)st+=`<br>ขี่หลัง <b>${esc(G.CN[V.cells[p.i][p.h-1]])}</b>`;
+  return`<div class="${k?'':'r1'}"><span class="no">${k?k+1:'👑'}</span>${catSVG(id)}${esc(G.CN[id])}<span class="st">${st}</span></div>`}).join('')}</div></div>`}
 
 let lastSheet=null,lastBelow=null;
 function game(){
  const me=V.players.find(p=>p.id===V.me.id)||V.me,mine=isMyTurn(),cur=V.players[V.turn];
- if(screen!=='game'||!$('#board')){app.innerHTML=`<div id="gtop"></div><div class="board" id="board"></div><div id="gbelow"></div><div id="gsheet"></div>`;lastSheet=null;lastPos=null;lastBelow=null}
+ if(screen!=='game'||!$('#board')){app.innerHTML=`<div id="gtop"></div><div class="gl"><div class="gmain"><div class="board" id="board"></div><div id="granks"></div></div><div class="side" id="gbelow"></div></div><div id="gsheet"></div>`;lastSheet=null;lastPos=null;lastBelow=null}
+ app.classList.add('wide');
  screen='game';
  const myBets=V.bets.filter(b=>b.pid===me.id),myFinal=[...V.fw.filter(b=>b.cat&&b.pid===me.id).map(b=>({...b,k:'w'})),...V.fl.filter(b=>b.cat&&b.pid===me.id).map(b=>({...b,k:'l'}))];
- $('#gtop').innerHTML=topbar();
+ const ci=V.players.indexOf(cur);
+ $('#gtop').innerHTML=topbar()+(V.phase==='play'?`<div class="pstrip">${V.players.map((p,i)=>`<div class="pchip ${i===V.turn?'now':''}">${avatar(i)}${esc(p.name)}${p.id===me.id?' (คุณ)':''} <span class="coins" data-coin="${esc(p.id)}">🪙${p.coins}</span></div>`).join('')}</div>
+ <div class="turnbar ${mine?'me':''}">${cur?avatar(ci):''}${mine?'🐾 ตาคุณแล้ว! เลือกทำ 1 อย่าง':'⏳ ตาของ <b>'+esc(cur?cur.name:'')+'</b>'+(cur&&cur.bot?' <span class="dots">กำลังคิด</span>':'')}</div>`:'');
+ const rh=ranksHTML();if($('#granks').innerHTML!==rh)$('#granks').innerHTML=rh;
  const below=V.phase==='end'?endHTML():`
- <div class="turn ${mine?'me':'wait'}">${mine?'🐾 ตาคุณแล้ว! เลือกทำ 1 อย่าง':'⏳ ตาของ '+esc(cur?cur.name:'')+(cur&&cur.bot?' <span class="dots">กำลังคิด</span>':'')}</div>
  ${ui.mode==='item'?`<section class="panel"><b>แตะช่องบนสนามที่มีกรอบกระพริบ</b> เพื่อวางของ (ห้ามช่องที่มีแมว หรือติดกับของคนอื่น) <button class="btn sm" data-h="cancel">ยกเลิก</button></section>`:''}
+ <div class="acts" style="margin-bottom:4px"><button class="btn main" data-a="roll" ${mine?'':'disabled'}>🎲 เขย่ากระป๋อง<br><small>+1 เหรียญ</small></button>
+ <button class="btn teal" data-h="final" ${mine?'':'disabled'}>🤫 แทงแชมป์/บ๊วย<br><small>แชมป์ ${V.fw.length} · บ๊วย ${V.fl.length} ใบ</small></button>
+ <button class="btn" data-h="item" ${mine?'':'disabled'} style="grid-column:1/3">🐟 วางปลาทู / 💦 ที่ฉีดน้ำ</button></div>
  <section class="panel"><h3>🎟️ ตั๋วแทงผลรอบนี้</h3><div class="tiles">${G.IDS.map(i=>{const st=V.tiles[i]||[];return`<button class="tile ${myBets.some(b=>b.cat===i)?'mine':''}" data-a="tile" data-cat="${i}" ${mine&&st.length?'':'disabled'}>${catSVG(i)}<span>${esc(G.CN[i])}</span><b>${st.length?st[0]:'–'}</b></button>`}).join('')}</div>
  <p class="tiny">แมวที่นำตอนจบรอบ ได้เท่าเลขตั๋ว · ที่ 2 ได้ 1 · นอกนั้น −1</p>
  ${myBets.length||myFinal.length?`<div class="mybets">${myBets.map(b=>`<span class="chip">${catSVG(b.cat)}ตั๋ว ${b.v}</span>`).join('')}${myFinal.map(b=>`<span class="chip">${catSVG(b.cat)}${b.k==='w'?'🏆 แชมป์':'🐢 บ๊วย'}</span>`).join('')}</div>`:''}</section>
- <div class="acts"><button class="btn main" data-a="roll" ${mine?'':'disabled'}>🎲 เขย่ากระป๋อง<br><small>+1 เหรียญ</small></button>
- <button class="btn teal" data-h="final" ${mine?'':'disabled'}>🤫 แทงแชมป์/บ๊วย<br><small>แชมป์ ${V.fw.length} · บ๊วย ${V.fl.length} ใบ</small></button>
- <button class="btn" data-h="item" ${mine?'':'disabled'} style="grid-column:1/3">🐟 วางปลาทู / 💦 ที่ฉีดน้ำ</button></div>
- <section class="panel"><h3>ผู้เล่น</h3><ul class="plist">${V.players.map((p,i)=>`<li class="${i===V.turn?'now':''}">${avatar(i)}<span class="dot ${p.conn?'':'off'}"></span><span class="nm">${i===V.turn?'👉 ':''}${esc(p.name)}${p.id===me.id?' (คุณ)':''}</span>${V.bets.filter(b=>b.pid===p.id).map(b=>`<span class="chip" title="ตั๋ว">${catSVG(b.cat)}${b.v}</span>`).join('')}<span class="coins" data-coin="${esc(p.id)}">🪙 ${p.coins}</span></li>`).join('')}</ul></section>
+ <section class="panel"><h3>ผู้เล่น</h3><ul class="plist">${V.players.map((p,i)=>`<li class="${i===V.turn?'now':''}">${avatar(i)}<span class="dot ${p.conn?'':'off'}"></span><span class="nm">${i===V.turn?'👉 ':''}${esc(p.name)}${p.id===me.id?' (คุณ)':''}</span>${V.bets.filter(b=>b.pid===p.id).map(b=>`<span class="chip" title="ตั๋ว">${catSVG(b.cat)}${b.v}</span>`).join('')}<span class="coins">🪙 ${p.coins}</span></li>`).join('')}</ul></section>
  <section class="panel"><h3>เกิดอะไรขึ้นบ้าง</h3><div class="log">${V.log.slice(0,12).map(t=>`<div>${esc(t)}</div>`).join('')}</div></section>
  ${me.host?`<button class="btn sm" data-h="abort">ยกเลิกเกม กลับห้องรอ</button>`:''}`;
  if(below!==lastBelow){$('#gbelow').innerHTML=below;lastBelow=below}
- const board=$('#board');
+ const board=$('#board');board.classList.toggle('myturn',mine);
  board.querySelectorAll(':scope>:not(.tok)').forEach(e=>e.remove());board.insertAdjacentHTML('afterbegin',boardHTML());
  placeToks(board);
  drawSheet();
@@ -751,7 +810,7 @@ function effects(){
  prevCoins=coins;
  if(V.sum&&V.sum.seq!==seenSum){const first=!seenSum;seenSum=V.sum.seq;if(!first){SND.bell();setTimeout(()=>{FX.burst(innerWidth/2,innerHeight/2,50);ui.sheet='sum';drawSheet()},1100)}}
  if(V.result&&V.result.seq!==seenRes){const first=!seenRes;seenRes=V.result.seq;if(!first){setTimeout(()=>{banner('FINISH!',G.CN[V.result.rank[0]]+' คว้าแชมป์! 🏆');SND.win();FX.rain(160)},1000)}}
- const mine=isMyTurn();if(mine&&!effects.was){SND.turn();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}effects.was=mine;
+ const mine=isMyTurn();if(mine&&!effects.was){SND.turn();setTimeout(()=>{if(isMyTurn()){const d=document.createElement('div');d.className='banner sm';d.textContent='🐾 ตาคุณ!';document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}},V.last&&V.last.seq===seenLast?1600:0);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}effects.was=mine;
 }
 function sheetHTML(){
  if(ui.sheet==='howto')return`<div class="sheet" data-h="close"><div>${howtoHTML()}</div></div>`;
