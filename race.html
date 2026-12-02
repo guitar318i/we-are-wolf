@@ -297,6 +297,55 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .callout small{display:block;font:500 13px Sarabun,sans-serif;color:#ffd56a}
 @keyframes callin{0%{transform:translate(-50%,-110px)}8%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-110px)}}
 .banner.sm{font-size:48px;top:40%}
+/* ===== v4: ตัวละครคน + ทอยช้า ===== */
+.avs{display:block;width:100%}
+.aved{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start}
+.avprev{display:flex;flex-direction:column;align-items:center;gap:6px;background:radial-gradient(circle at 50% 40%,#fff,#efe4cb);border-radius:16px;padding:8px}
+.avprev .big{width:100px;animation:hop 2s ease-in-out infinite}
+.avopts{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
+.avopts label{margin:0;font-size:14px}
+.sw{display:flex;flex-wrap:wrap;gap:5px}
+.sw button{width:24px;height:24px;border-radius:50%;border:2px solid #0002;cursor:pointer;padding:0}
+.sw button.on{border:3px solid var(--ink);transform:scale(1.15)}
+.st{display:flex;align-items:center;gap:6px}
+.st span{flex:1;text-align:center;font-weight:600;font-size:14px}
+.st .btn{min-height:30px;padding:2px 10px}
+@media (max-width:380px){.aved{grid-template-columns:1fr}.avprev{flex-direction:row;justify-content:center}}
+.ava{width:30px;flex:none;display:inline-block}
+.ava svg{display:block;width:100%}
+.pchip .ava,.turnbar .ava{background:#fff;border-radius:50%;overflow:hidden}
+.pchip .ava{width:30px;height:30px;padding:0}
+.turnbar .ava{width:38px;height:38px;padding:0}
+.plist .ava{width:34px;height:34px;border-radius:50%;background:#efe4cb;overflow:hidden}
+/* roll show */
+.rollshow{position:fixed;inset:0;z-index:57;display:flex;align-items:center;justify-content:center;background:#0005;pointer-events:none;animation:fade .25s}
+.rollshow.out{animation:fadeout .4s forwards}
+@keyframes fadeout{to{opacity:0}}
+.rollshow .card{background:var(--card);border-radius:22px;padding:14px 18px 16px;width:min(330px,88vw);text-align:center;box-shadow:0 14px 40px #000a;border:4px solid #fff;animation:pop .35s cubic-bezier(.3,1.5,.5,1);transition:background .3s}
+.rollshow .who{display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px Mitr,sans-serif}
+.rollshow .who .ava{width:40px;height:40px;border-radius:50%;background:#efe4cb;overflow:hidden}
+.rollshow .stage{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;height:110px}
+.rollshow .tin{width:70px}
+.rollshow .tin.go{animation:tin .45s infinite}
+.rollshow .slot{width:100px;height:100px;border-radius:20px;background:#fff;border:4px dashed var(--line);display:grid;place-items:center;overflow:hidden}
+.rollshow .slot svg{width:84px}
+.rollshow .slot.spin svg{animation:slotin .09s linear}
+@keyframes slotin{from{transform:translateY(-40%);opacity:.3}}
+.rollshow .slot.hit{border:4px solid var(--gold);box-shadow:0 0 0 6px #f5c54255,0 0 30px #ffd56a;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.rollshow .die{width:64px;height:64px;font-size:38px;animation:roll .6s cubic-bezier(.3,1.5,.5,1) both}
+.rollshow .msg{font:600 22px/1.25 Mitr,sans-serif;min-height:30px}
+.rollshow .msg small{display:block;font:500 14px Sarabun,sans-serif;color:var(--mute)}
+.rollshow .pool{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.rollshow .pool svg{width:28px}
+.rollshow .pool .off{opacity:.25;filter:grayscale(1)}
+.rollshow .pool .hit{transform:scale(1.35);filter:drop-shadow(0 0 4px #f5c542)}
+.tok.spot::before{content:'';position:absolute;left:-30%;top:-25%;width:160%;height:150%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px #ffd56a;animation:spot 1s ease-out infinite}
+@keyframes spot{from{transform:scale(.6);opacity:1}to{transform:scale(1.25);opacity:0}}
+.die.roll,.mid .bigcat.pop{animation-delay:1.7s}
+.mid .go.late{animation:pop .4s cubic-bezier(.3,1.6,.5,1) 1.7s both}
+.rollbtn small .cats{display:inline-flex;gap:1px;vertical-align:middle}
+.rollbtn small svg{width:18px;background:#fff;border-radius:50%}
+.turnbar.busy{background:#4f9a9a;color:#fff}
 </style>
 </head>
 <body>
@@ -318,20 +367,22 @@ const P=(S,id)=>S.players.find(p=>p.id===id);
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,16)||'ผู้เล่น';
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function create(code,hostId,name){
+function create(code,hostId,name,ava){
  const S={code,phase:'lobby',players:[],turn:0,round:1,cells:[],fin:[],pool:[],rolled:[],tiles:{},bets:[],items:{},fw:[],fl:[],log:[],last:null,sum:null,seq:0,turnAt:0,result:null};
- join(S,hostId,name,true);return S}
-function join(S,pid,name,host){
+ join(S,hostId,name,true,ava);return S}
+const AVA={s:6,h:7,hc:8,e:5,m:5,t:7,c:8};
+function cleanAva(a){const o={};for(const k in AVA){let v=Math.floor(+((a||{})[k]));o[k]=v>=0&&v<AVA[k]?v:rnd(AVA[k])}return o}
+function join(S,pid,name,host,ava){
  if(P(S,pid))return{ok:true};
  if(S.phase!=='lobby')return{ok:false,err:'เกมในห้องนี้เริ่มไปแล้ว รอเล่นรอบหน้านะ'};
  if(S.players.length>=MAXP)return{ok:false,err:'ห้องเต็มแล้ว (สูงสุด '+MAXP+' คน)'};
  let nm=clean(name);const base=nm;let i=2;while(S.players.some(x=>x.name===nm))nm=base+' '+(i++);
- S.players.push({id:pid,name:nm,host:!!host,coins:START,used:{},conn:true});return{ok:true}}
+ S.players.push({id:pid,name:nm,host:!!host,coins:START,used:{},conn:true,ava:cleanAva(ava)});return{ok:true}}
 const BOTN=['บอทปลาทู','บอทแมวเหมียว','บอทขนมปัง','บอทถุงเท้า','บอทนมเย็น','บอทข้าวเหนียว','บอทลูกชิ้น'];
 function addBot(S){
  if(S.players.length>=MAXP)return false;
  const nm=BOTN.find(n=>!S.players.some(p=>p.name===n))||('บอท '+(S.players.length+1));
- S.players.push({id:'bot'+Math.random().toString(36).slice(2,9),name:nm,bot:true,coins:START,used:{},conn:true});return true}
+ S.players.push({id:'bot'+Math.random().toString(36).slice(2,9),name:nm,bot:true,coins:START,used:{},conn:true,ava:cleanAva()});return true}
 function log(S,t){S.log.unshift(t);S.log.length=Math.min(S.log.length,30)}
 function freshRound(S){S.pool=IDS.slice();S.rolled=[];S.tiles=Object.fromEntries(IDS.map(i=>[i,TILES.slice()]));S.bets=[];S.items={}}
 function start(S,now){
@@ -386,7 +437,7 @@ function act(S,pid,m,now){
   const cat=S.pool.splice(rnd(S.pool.length),1)[0],v=1+rnd(3);
   const r=moveCat(S.cells,S.fin,S.items,cat,v);
   pay(me,1);S.rolled.push({cat,v});
-  S.last={cat,v,pid,seq:++S.seq,item:r.item?r.item.s:0,carry:r.grp.length-1};
+  S.rolledAt=now;S.last={cat,v,pid,seq:++S.seq,item:r.item?r.item.s:0,carry:r.grp.length-1};
   let t=me.name+' เขย่ากระป๋อง: '+CN[cat]+' วิ่ง '+v+' ช่อง';
   if(r.grp.length>1)t+=' (พา '+r.grp.slice(1).map(c=>CN[c]).join(', ')+' ไปด้วย)';
   log(S,t);
@@ -429,15 +480,15 @@ function botMove(S,b){
  opts.sort((x,y)=>y.ev-x.ev);return opts[0].m}
 function tick(S,now){
  if(S.phase!=='play')return false;const p=S.players[S.turn];if(!p)return false;
- if(p.bot&&now-S.turnAt>3000){return act(S,p.id,botMove(S,p),now)}
- if(!p.conn&&now-S.turnAt>20000){log(S,'⏱️ '+p.name+' หลุด ระบบทอยให้แทน');return act(S,p.id,{a:'roll'},now)}
+ if(p.bot&&now-S.turnAt>(S.last&&S.last.seq&&S.rolledAt&&S.rolledAt>=S.turnAt-50?6500:3000)){return act(S,p.id,botMove(S,p),now)}
+ if(!p.conn&&now-S.turnAt>25000){log(S,'⏱️ '+p.name+' หลุด ระบบทอยให้แทน');return act(S,p.id,{a:'roll'},now)}
  return false}
 function view(S,pid,now){
  const V=JSON.parse(JSON.stringify(S));V.hostNow=now;V.me=P(S,pid)||{id:pid};
  if(S.phase!=='end'){V.fw=S.fw.map(b=>b.pid===pid?b:{pid:b.pid});V.fl=S.fl.map(b=>b.pid===pid?b:{pid:b.pid});
   V.players.forEach(p=>{if(p.id!==pid)p.used={n:Object.keys(p.used).length}})}
  return V}
-return{create,join,act,tick,view,addBot,CATS,IDS,CN,LEN,TILES,FINAL,START,ranking,itemOk,simulate,botMove,moveCat}})();
+return{AVA,cleanAva,create,join,act,tick,view,addBot,CATS,IDS,CN,LEN,TILES,FINAL,START,ranking,itemOk,simulate,botMove,moveCat}})();
 if(typeof module!=='undefined')module.exports=G;
 </script>
 <script>
@@ -453,6 +504,59 @@ let peer=null,conn=null,conns={},isHost=false,S=null,V=null,roomCode='',status='
 let ui={tab:'play',sheet:null,mode:null,slide:0,cell:0},screen='',homeMsg='';
 let seenLast=0,seenSum=0,seenRes=0,lastPos=null,prevCoins=null,seenPlayers=null,muted=LS.get('rc-mute')==='1';
 const CAT=Object.fromEntries(G.CATS.map(c=>[c.id,c]));
+/* ===== ตัวละครผู้เล่น (คน) สร้างเองได้ ===== */
+const AV={
+ skin:['#ffe0c4','#f6cfa8','#e8b48a','#c98d63','#a0694a','#7a4c34'],
+ hairC:['#2a2118','#5b3b22','#a0632e','#e8c070','#d9534f','#7b5bd9','#3f9a9a','#ece6da'],
+ shirt:['#e2703a','#4f9a9a','#f5c542','#d9534f','#5b8fd9','#8bc06a','#b56bd0','#2f3a4a'],
+ hairN:['สั้น','ยาว','ตั้งชี้','จุก','โล้น','หยิก','บ็อบ'],
+ eyeN:['ตาจุด','ตาโต','ตายิ้ม','ตาง่วง','แว่น'],
+ mouthN:['ยิ้ม','หัวเราะ','เฉยๆ','อ้าปาก','แลบลิ้น'],
+ hatN:['ไม่ใส่','แก๊ป','ไหมพรม','หมวกปาร์ตี้','คาวบอย','มงกุฎ','ที่คาดหูแมว']};
+let myAva=(()=>{try{return G.cleanAva(JSON.parse(LS.get('rc-ava')||'null'))}catch(e){return G.cleanAva()}})();
+LS.set('rc-ava',JSON.stringify(myAva));
+function avaSVG(a,cls){
+ a=a||{s:1,h:0,hc:0,e:0,m:0,t:0,c:0};
+ const sk=AV.skin[a.s]||AV.skin[1],hc=AV.hairC[a.hc]||AV.hairC[0],sh=AV.shirt[a.c]||AV.shirt[0],ht=AV.shirt[(a.c+3)%8],ink='#2a2118';
+ let back='',front='';
+ const fringe=`<path d="M15 27 Q14 10 30 10 Q46 10 45 27 Q41 18 30 18 Q19 18 15 27Z" fill="${hc}"/>`;
+ switch(a.h){
+  case 0:front=fringe;break;
+  case 1:back=`<path d="M13 30 Q11 8 30 8 Q49 8 47 30 L49 50 Q30 54 11 50Z" fill="${hc}"/>`;front=fringe;break;
+  case 2:front=`<path d="M14 27 L15 14 L19 18 L21 7 L26 15 L30 4 L34 15 L39 7 L41 18 L45 14 L46 27 Q40 19 30 19 Q20 19 14 27Z" fill="${hc}"/>`;break;
+  case 3:front=`<circle cx="30" cy="7" r="6" fill="${hc}"/>`+fringe;break;
+  case 4:front='';break;
+  case 5:front=[[16,20],[20,13],[26,10],[33,10],[39,13],[44,20],[15,27],[45,27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${hc}"/>`).join('');break;
+  case 6:back=`<path d="M13 32 Q11 8 30 8 Q49 8 47 32 L47 38 Q42 40 41 34 L19 34 Q18 40 13 38Z" fill="${hc}"/>`;front=`<path d="M15 28 Q14 10 32 10 Q46 11 45 26 Q36 22 28 16 Q22 22 15 28Z" fill="${hc}"/>`;break}
+ const eyes=[
+  `<circle cx="24" cy="29" r="2" fill="${ink}"/><circle cx="36" cy="29" r="2" fill="${ink}"/>`,
+  `<ellipse cx="24" cy="29" rx="3" ry="3.6" fill="${ink}"/><ellipse cx="36" cy="29" rx="3" ry="3.6" fill="${ink}"/><circle cx="25" cy="27.6" r="1.1" fill="#fff"/><circle cx="37" cy="27.6" r="1.1" fill="#fff"/>`,
+  `<path d="M21 30 Q24 26 27 30 M33 30 Q36 26 39 30" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  `<path d="M21 29.5 H27 M33 29.5 H39" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`,
+  `<circle cx="24" cy="29" r="1.8" fill="${ink}"/><circle cx="36" cy="29" r="1.8" fill="${ink}"/><circle cx="24" cy="29" r="5" fill="#bfe3f244" stroke="${ink}" stroke-width="1.4"/><circle cx="36" cy="29" r="5" fill="#bfe3f244" stroke="${ink}" stroke-width="1.4"/><path d="M29 29 H31" stroke="${ink}" stroke-width="1.4"/>`][a.e]||'';
+ const mouth=[
+  `<path d="M26 35.5 Q30 39 34 35.5" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  `<path d="M25 35 Q30 42 35 35Z" fill="#8a2a2a" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/><path d="M27 38.5 Q30 40 33 38.5" stroke="#f08a8a" stroke-width="1.5" fill="none"/>`,
+  `<path d="M27 36.5 H33" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`,
+  `<ellipse cx="30" cy="37" rx="2.2" ry="2.6" fill="#8a2a2a" stroke="${ink}" stroke-width="1.1"/>`,
+  `<path d="M26 35.5 Q30 39 34 35.5" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M29 37.5 Q30.5 41.5 32 37.5Z" fill="#f08a8a"/>`][a.m]||'';
+ const hat=[ '',
+  `<path d="M14 22 Q14 8 30 8 Q46 8 46 22Z" fill="${ht}"/><path d="M30 22 Q46 19 54 23 Q46 26 30 24Z" fill="${ht}" stroke="#0003"/><circle cx="30" cy="8.5" r="1.6" fill="#fff8"/>`,
+  `<path d="M14 23 Q14 6 30 6 Q46 6 46 23Z" fill="${ht}"/><rect x="13" y="19" width="34" height="6" rx="3" fill="#fff8"/><circle cx="30" cy="5" r="4" fill="#fff"/>`,
+  `<path d="M22 16 L30 -2 L38 16Z" fill="${ht}" stroke="#0003"/><path d="M25 10 L35 10 M27 5 L33 5" stroke="#fff" stroke-width="1.5"/><circle cx="30" cy="-2" r="2.6" fill="#f5c542"/>`,
+  `<path d="M6 20 Q30 26 54 20 Q50 25 30 26 Q10 25 6 20Z" fill="#9b6a43"/><path d="M18 21 Q18 6 25 8 Q30 10 35 8 Q42 6 42 21Z" fill="#9b6a43"/><rect x="18" y="17" width="24" height="3" fill="#5b3b22"/>`,
+  `<path d="M18 17 L19 5 L24.5 11 L30 3 L35.5 11 L41 5 L42 17Z" fill="#f5c542" stroke="#a8741a" stroke-width="1.2" stroke-linejoin="round"/><circle cx="30" cy="13" r="1.8" fill="#d9534f"/>`,
+  `<path d="M15 20 Q30 8 45 20" stroke="${ht}" stroke-width="3" fill="none"/><path d="M15 19 L14 6 L23 13Z M45 19 L46 6 L37 13Z" fill="${ht}"/><path d="M16 16 L16 9 L21 13Z M44 16 L44 9 L39 13Z" fill="#f3a0a0"/>`][a.t]||'';
+ return`<svg class="${cls||'avs'}" viewBox="0 -6 60 66" aria-hidden="true">${back}<path d="M8 62 Q9 45 30 43 Q51 45 52 62Z" fill="${sh}"/><path d="M24 43 Q30 49 36 43" fill="none" stroke="#fff8" stroke-width="2"/><rect x="26" y="38" width="8" height="7" fill="${sk}"/>
+<circle cx="15" cy="31" r="3.5" fill="${sk}"/><circle cx="45" cy="31" r="3.5" fill="${sk}"/><circle cx="30" cy="28" r="15" fill="${sk}"/>${front}${eyes}${mouth}
+<ellipse cx="21" cy="34" rx="2.6" ry="1.5" fill="#f59a9a" opacity=".5"/><ellipse cx="39" cy="34" rx="2.6" ry="1.5" fill="#f59a9a" opacity=".5"/>${hat}</svg>`}
+function avaEditor(){
+ const a=myAva,sw=(k,arr)=>`<div class="sw">${arr.map((c,i)=>`<button class="${a[k]===i?'on':''}" style="background:${c}" data-h="ava" data-k="${k}" data-v="${i}" aria-label="สี ${i+1}"></button>`).join('')}</div>`;
+ const st=(k,names,lim)=>`<div class="st"><button class="btn sm" data-h="ava" data-k="${k}" data-v="${(a[k]+lim-1)%lim}">‹</button><span>${names[a[k]]}</span><button class="btn sm" data-h="ava" data-k="${k}" data-v="${(a[k]+1)%lim}">›</button></div>`;
+ return`<div class="aved"><div class="avprev">${avaSVG(a,'big')}<button class="btn sm" data-h="avarnd">🎲 สุ่ม</button></div>
+ <div class="avopts"><label>ผิว</label>${sw('s',AV.skin)}<label>ทรงผม</label>${st('h',AV.hairN,7)}<label>สีผม</label>${sw('hc',AV.hairC)}
+ <label>ตา</label>${st('e',AV.eyeN,5)}<label>ปาก</label>${st('m',AV.mouthN,5)}<label>หมวก</label>${st('t',AV.hatN,7)}<label>เสื้อ</label>${sw('c',AV.shirt)}</div></div>`}
+
 
 /* ===== ภาพวาดทั้งหมดทำด้วยโค้ด (SVG) ===== */
 const OL=id=>id==='k'?'#000':'#4a3a2c';
@@ -550,6 +654,7 @@ function ac(){if(muted)return null;if(!AC){try{AC=new(window.AudioContext||windo
 function tone(f1,f2,dur,type,vol,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 const SND={
  tap:()=>tone(620,520,.05,'triangle',.04),
+ tick:()=>tone(1300,1000,.03,'square',.025),
  roll:()=>{for(let i=0;i<7;i++)tone(300+Math.random()*500,200,.05,'square',.03,i*.05)},
  hop:d=>tone(500,900,.09,'sine',.06,d||0),
  meow:()=>{tone(700,1100,.18,'sine',.1);tone(1100,600,.35,'sine',.1,.18)},
@@ -569,7 +674,7 @@ function hostSaved(){try{const d=JSON.parse(LS.get('rc-host')||'null');if(d&&d.i
 function saveHost(){if(isHost&&S)LS.set('rc-host',JSON.stringify({t:Date.now(),id:myId,S}))}
 function startHost(resume){
  isHost=true;leaving=false;
- if(resume){S=resume;roomCode=S.code}else{roomCode=genCode();S=G.create(roomCode,myId,myName)}
+ if(resume){S=resume;roomCode=S.code}else{roomCode=genCode();S=G.create(roomCode,myId,myName,myAva)}
  changed();openHostPeer(0,!!resume)}
 function openHostPeer(tries,resuming){
  if(typeof Peer==='undefined'){status='โหลดระบบเชื่อมต่อไม่สำเร็จ (เล่นกับบอทได้ แต่เพื่อนเข้าห้องไม่ได้) ลองรีเฟรชหน้า';render();return}
@@ -587,7 +692,7 @@ function openHostPeer(tries,resuming){
 function hostConn(c){
  c.on('data',d=>{
   if(!d||typeof d!=='object')return;
-  if(d.t==='join'){const r=G.join(S,String(d.pid).slice(0,20),d.name);if(!r.ok){c.send({t:'err',e:r.err});setTimeout(()=>c.close(),800);return}
+  if(d.t==='join'){const r=G.join(S,String(d.pid).slice(0,20),d.name,d.ava);if(!r.ok){c.send({t:'err',e:r.err});setTimeout(()=>c.close(),800);return}
    const old=conns[d.pid];c.pid=d.pid;conns[d.pid]=c;if(old&&old!==c)try{old.close()}catch(e){}changed()}
   else if(d.t==='act'&&c.pid&&conns[c.pid]===c){if(G.act(S,c.pid,d.m,Date.now()))changed();else c.send({t:'view',v:G.view(S,c.pid,Date.now())})}});
  c.on('close',()=>{if(c.pid&&conns[c.pid]===c){delete conns[c.pid];if(S)changed()}})}
@@ -614,7 +719,7 @@ function startClient(code){
 function connect(){
  if(leaving)return;
  const c=peer.connect(PREFIX+roomCode,{reliable:true});conn=c;
- c.on('open',()=>{if(conn!==c)return;status='';c.send({t:'join',pid:myId,name:myName});location.hash=roomCode;wake()});
+ c.on('open',()=>{if(conn!==c)return;status='';c.send({t:'join',pid:myId,name:myName,ava:myAva});location.hash=roomCode;wake()});
  c.on('data',d=>{if(conn!==c||!d)return;
   if(d.t==='view'){V=d.v;status='';render()}
   else if(d.t==='err'){stop();home(d.e)}});
@@ -668,6 +773,7 @@ function drawHome(){
  ${ui.tab==='howto'?`<section class="panel">${howtoHTML()}</section>`:`
  <section class="panel">${homeMsg?`<p class="err">${esc(homeMsg)}</p>`:''}
   <label for="nm">ชื่อของคุณ</label><input id="nm" maxlength="16" autocomplete="nickname" value="${esc(myName)}" placeholder="เช่น กีต้าร์">
+  <label style="margin-top:12px">ตัวละครของคุณ</label><div id="avaed">${avaEditor()}</div>
   <div class="row"><input id="cd" maxlength="4" placeholder="รหัสห้อง" autocapitalize="characters" autocomplete="off" value="${esc(code)}"><button class="btn teal" data-h="join">เข้าห้อง</button></div>
   <div class="or">หรือ</div>
   <button class="btn main wide" data-h="host">🏁 สร้างห้องใหม่</button>
@@ -682,14 +788,14 @@ function render(){
  if(V.phase==='lobby')lobby();else game();
 }
 function topbar(){return`<div class="top"><span>ห้อง <b>${esc(V.code)}</b>${V.phase==='play'?' · รอบ '+V.round:''}</span><span class="btns"><button class="btn sm" data-h="howto">📖</button><button class="btn sm" data-h="mute">${muted?'🔇':'🔊'}</button><button class="btn sm" data-h="leave">ออก</button></span></div>${status?`<div class="status">${esc(status)}</div>`:''}`}
-const avatar=i=>`<span class="ava">${catSVG(G.IDS[i%5])}</span>`;
+const avatar=p=>`<span class="ava">${avaSVG(p&&p.ava)}</span>`;
 function lobby(){
  app.classList.remove('wide');const me=V.me,host=me.host,known=seenPlayers||new Set();
  screen='lobby';
  app.innerHTML=`${topbar()}
  <section class="panel" style="text-align:center"><p class="sub">ชวนเพื่อนเข้าห้อง ด้วยรหัส</p><div class="code">${esc(V.code)}</div>
  <button class="btn sm teal" data-h="share">📋 คัดลอกลิงก์ชวนเพื่อน</button></section>
- <section class="panel"><h3>ผู้เล่น (${V.players.length}/8)</h3><ul class="plist">${V.players.map((p,i)=>`<li class="${known.has(p.id)?'':'new'}">${avatar(i)}<span class="dot ${p.conn?'':'off'}"></span><span class="nm">${esc(p.name)}</span>${p.host?'<span class="tag">เจ้าห้อง</span>':''}${p.bot?'<span class="tag">บอท</span>':''}${p.id===me.id?'<span class="tag">คุณ</span>':''}${host&&!p.host?`<button class="btn sm" data-a="kick" data-id="${esc(p.id)}">✕</button>`:''}</li>`).join('')}</ul>
+ <section class="panel"><h3>ผู้เล่น (${V.players.length}/8)</h3><ul class="plist">${V.players.map((p,i)=>`<li class="${known.has(p.id)?'':'new'}">${avatar(p)}<span class="dot ${p.conn?'':'off'}"></span><span class="nm">${esc(p.name)}</span>${p.host?'<span class="tag">เจ้าห้อง</span>':''}${p.bot?'<span class="tag">บอท</span>':''}${p.id===me.id?'<span class="tag">คุณ</span>':''}${host&&!p.host?`<button class="btn sm" data-a="kick" data-id="${esc(p.id)}">✕</button>`:''}</li>`).join('')}</ul>
  ${host?`<div class="row"><button class="btn" data-a="addbot" ${V.players.length>=8?'disabled':''}>🤖 เพิ่มบอท</button></div>
  <div class="row"><button class="btn main wide" data-a="start" ${V.players.length<2?'disabled':''}>🏁 เริ่มแข่ง!</button></div>${V.players.length<2?'<p class="tiny">ต้องมีอย่างน้อย 2 คน (รอเพื่อน หรือเพิ่มบอท)</p>':''}`:'<p class="sub">รอเจ้าห้องกดเริ่มเกม…</p>'}</section>
  ${sheetHTML()}`;
@@ -715,10 +821,40 @@ function boardHTML(){
  return h+`<div class="mid">${parkSVG()}<div class="rd">รอบที่ ${V.round} · วิ่งแล้ว ${5-V.pool.length}/5 ตัว</div>
   ${L?`<div class="who">${esc(nameOf(L.pid))} เขย่าได้</div>`:''}
   <div class="dicebox">${tinSVG().replace('class="tin"',`class="tin ${fresh?'shake':''}"`)}${L?`<div class="die ${fresh?'roll':''}" style="background:${CAT[L.cat].c};color:${L.cat==='k'?'#fff':'#2a2118'}">${L.v}</div><span class="bigcat ${fresh?'pop':''}">${catSVG(L.cat)}</span>`:''}</div>
-  ${L?`<div class="go">${esc(G.CN[L.cat])} วิ่ง ${L.v} ช่อง!</div>`:'<div class="go" style="font-size:14px">เขย่ากระป๋องเพื่อเริ่ม!</div>'}
+  ${L?`<div class="go ${fresh?'late':''}">${esc(G.CN[L.cat])} วิ่ง ${L.v} ช่อง!</div>`:'<div class="go" style="font-size:14px">เขย่ากระป๋องเพื่อเริ่ม!</div>'}
   <div class="can" title="แมวที่ยังไม่ได้วิ่งรอบนี้"><span class="lbl">ยังไม่วิ่ง:</span>${V.pool.length?V.pool.map(i=>`<span>${catSVG(i)}</span>`).join(''):'<span class="lbl">ครบแล้ว</span>'}</div></div>`}
 
-const STEP=340;
+const STEP=520;
+let busyUntil=0,busyT=0,prevPool=null;
+const SHOW=1800,HOLD=1300;
+function setBusy(ms){busyUntil=Math.max(busyUntil,Date.now()+ms);clearTimeout(busyT);busyT=setTimeout(()=>{if(V&&screen==='game'){lastBelow=null;render()}},busyUntil-Date.now()+60)}
+const isBusy=()=>Date.now()<busyUntil;
+function rollShow(L,group,pool){
+ document.querySelectorAll('.rollshow,.banner.sm').forEach(e=>e.remove());
+ const bd=$('#board');if(bd){const r=bd.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+40)bd.scrollIntoView({behavior:RM?'auto':'smooth',block:r.height>innerHeight?'start':'center'})}
+ const roller=V.players.find(p=>p.id===L.pid)||{},cand=(pool&&pool.length?pool:G.IDS).slice();if(!cand.includes(L.cat))cand.push(L.cat);
+ const col=L.cat==='w'||L.cat==='c'?'#7a6c58':CAT[L.cat].c;
+ const d=document.createElement('div');d.className='rollshow';
+ d.innerHTML=`<div class="card"><div class="who">${avatar(roller)}${esc(roller.name||'?')} เขย่ากระป๋อง!</div>
+  <div class="stage">${tinSVG().replace('class="tin"','class="tin go"')}<div class="slot spin">${catSVG(cand[0])}</div></div>
+  <div class="msg">ลุ้น… แมวตัวไหนจะได้วิ่ง?</div>
+  <div class="pool">${G.IDS.map(i=>`<span data-pc="${i}" class="${cand.includes(i)?'':'off'}">${catSVG(i)}</span>`).join('')}</div></div>`;
+ document.body.appendChild(d);
+ const slot=d.querySelector('.slot');let t=0,k=0,wait=60;
+ const spin=()=>{
+  if(!d.isConnected)return;
+  if(t>=SHOW-260){
+   slot.classList.remove('spin');slot.innerHTML=catSVG(L.cat,'happy');slot.classList.add('hit');d.querySelector('.tin').classList.remove('go');
+   d.querySelector('.stage').insertAdjacentHTML('beforeend',`<div class="die" style="background:${CAT[L.cat].c};color:${L.cat==='k'?'#fff':'#2a2118'}">${L.v}</div>`);
+   d.querySelectorAll('.pool span').forEach(s=>s.classList.toggle('hit',s.dataset.pc===L.cat));
+   const carry=group.filter(c=>c!==L.cat);
+   d.querySelector('.msg').innerHTML=`<span style="color:${col}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}`;
+   d.querySelector('.card').style.background=`linear-gradient(${CAT[L.cat].c}44,#fbf5e6 60%)`;
+   SND.meow();const tk=document.querySelector('.tok[data-c="'+L.cat+'"]');if(tk){tk.classList.add('spot');setTimeout(()=>tk.classList.remove('spot'),HOLD+(L.v+1)*STEP)}
+   setTimeout(()=>d.classList.add('out'),HOLD-350);setTimeout(()=>d.remove(),HOLD+150);return}
+  k=(k+1)%cand.length;slot.innerHTML=catSVG(cand[k]);slot.classList.remove('spin');void slot.offsetWidth;slot.classList.add('spin');SND.tick();
+  wait=Math.min(280,wait*1.2);t+=wait;setTimeout(spin,wait)};
+ setTimeout(spin,wait)}
 function placeToks(board){
  const L=V.last,fresh=L&&L.seq!==seenLast&&seenLast&&lastPos&&lastPos[L.cat];
  const rank=V.phase==='play'||V.phase==='end'?G.ranking(V.cells,V.fin):[];
@@ -733,24 +869,23 @@ function placeToks(board){
   const b=el.querySelector('.rk');b.textContent=rk||'';b.className='rk'+(rk===1?' r1':'');
   el.style.zIndex=String(20+Math.round(p.h)+(p.i===G.LEN?50:0));
   el.style.width=(w*100)+'%';
-  if(group.includes(id)&&!RM)hopAnim(el,id,lastPos[id],p,group.indexOf(id),L,base,group.length);
+  if(group.includes(id))hopAnim(el,id,lastPos[id],p,group.indexOf(id),L,base,group.length);
   else{el.style.left=(x*100)+'%';el.style.top=(y*100)+'%'}});
- if(fresh)callout(L,group);
- lastPos=now}
+ if(fresh){rollShow(L,group,prevPool);setTimeout(()=>{if(V)callout(L,group)},SHOW+HOLD)}
+ prevPool=V.pool.slice();lastPos=now}
 function callout(L,group){
- const bd=$('#board');if(bd){const r=bd.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+40)bd.scrollIntoView({behavior:RM?'auto':'smooth',block:r.height>innerHeight?'start':'center'})}
  document.querySelectorAll('.callout').forEach(e=>e.remove());
  const d=document.createElement('div');d.className='callout';
  const carry=group.filter(c=>c!==L.cat);
- d.innerHTML=`${catSVG(L.cat)}<div>🎲 ${esc(nameOf(L.pid))} เขย่าได้<br><span style="color:${L.cat==='k'?'#ffd56a':CAT[L.cat].c}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}${L.item?`<small>${L.item>0?'🐟 เจอปลาทู วิ่งต่อ +1':'💦 โดนฉีดน้ำ ถอย −1 ไปอยู่ใต้กอง'}</small>`:''}</div>`;
- document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+ d.innerHTML=`${catSVG(L.cat)}<div>🎲 ${esc(nameOf(L.pid))} เขย่าได้ → <span style="color:${L.cat==='k'?'#ffd56a':CAT[L.cat].c}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}${L.item?`<small>${L.item>0?'🐟 เจอปลาทู วิ่งต่อ +1':'💦 โดนฉีดน้ำ ถอย −1 ไปอยู่ใต้กอง'}</small>`:''}</div>`;
+ document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
 function hopAnim(el,id,old,p,gi,L,base,gn){
  const pts=[],land=base.i+L.v;
  for(let s=base.i+1;s<=land;s++){if(s>=G.LEN){pts.push('F');break}pts.push(s)}
  if(L.item&&land<G.LEN)pts.push(L.item>0?(land+1>=G.LEN?'F':land+1):land-1);
  const xy=s=>s==='F'?[.44,.44-gi*.05]:cellXY(s,gi,gn);
  const path=pts.map(xy);path[path.length-1]=p.xy;
- const n=path.length,delay=500,frames=[{left:old.xy[0]*100+'%',top:old.xy[1]*100+'%',transform:'none',offset:0}];
+ const n=path.length,delay=SHOW+HOLD,frames=[{left:old.xy[0]*100+'%',top:old.xy[1]*100+'%',transform:'none',offset:0}];
  let prev=old.xy;
  path.forEach((q,k)=>{const back=L.item<0&&k===n-1;
   frames.push({left:(prev[0]+q[0])*50+'%',top:(prev[1]+q[1])*50+'%',transform:back?'translateY(-15%) rotate(-12deg)':'translateY(-60%) rotate(-6deg)',offset:(k+.5)/n});
@@ -771,24 +906,25 @@ function ranksHTML(){
 
 let lastSheet=null,lastBelow=null;
 function game(){
- const me=V.players.find(p=>p.id===V.me.id)||V.me,mine=isMyTurn(),cur=V.players[V.turn];
+ {const L=V.last;if(L&&L.seq!==seenLast&&seenLast)setBusy(SHOW+HOLD+(L.v+(L.item?1:0))*STEP+700)}
+ const me=V.players.find(p=>p.id===V.me.id)||V.me,cur=V.players[V.turn],busy=isBusy(),mine=isMyTurn()&&!busy;
  if(screen!=='game'||!$('#board')){app.innerHTML=`<div id="gtop"></div><div class="gl"><div class="gmain"><div class="board" id="board"></div><div id="granks"></div></div><div class="side" id="gbelow"></div></div><div id="gsheet"></div>`;lastSheet=null;lastPos=null;lastBelow=null}
  app.classList.add('wide');
  screen='game';
  const myBets=V.bets.filter(b=>b.pid===me.id),myFinal=[...V.fw.filter(b=>b.cat&&b.pid===me.id).map(b=>({...b,k:'w'})),...V.fl.filter(b=>b.cat&&b.pid===me.id).map(b=>({...b,k:'l'}))];
  const ci=V.players.indexOf(cur);
- $('#gtop').innerHTML=topbar()+(V.phase==='play'?`<div class="pstrip">${V.players.map((p,i)=>`<div class="pchip ${i===V.turn?'now':''}">${avatar(i)}${esc(p.name)}${p.id===me.id?' (คุณ)':''} <span class="coins" data-coin="${esc(p.id)}">🪙${p.coins}</span></div>`).join('')}</div>
- <div class="turnbar ${mine?'me':''}">${cur?avatar(ci):''}${mine?'🐾 ตาคุณแล้ว! เลือกทำ 1 อย่าง':'⏳ ตาของ <b>'+esc(cur?cur.name:'')+'</b>'+(cur&&cur.bot?' <span class="dots">กำลังคิด</span>':'')}</div>`:'');
+ $('#gtop').innerHTML=topbar()+(V.phase==='play'?`<div class="pstrip">${V.players.map((p,i)=>`<div class="pchip ${i===V.turn?'now':''}">${avatar(p)}${esc(p.name)}${p.id===me.id?' (คุณ)':''} <span class="coins" data-coin="${esc(p.id)}">🪙${p.coins}</span></div>`).join('')}</div>
+ <div class="turnbar ${busy?'busy':mine?'me':''}">${busy?'🎲 แมวกำลังวิ่ง… ดูกระดานก่อนนะ':(cur?avatar(cur):'')+(mine?'🐾 ตาคุณแล้ว! เลือกทำ 1 อย่าง':'⏳ ตาของ <b>'+esc(cur?cur.name:'')+'</b>'+(cur&&cur.bot?' <span class="dots">กำลังคิด</span>':''))}</div>`:'');
  const rh=ranksHTML();if($('#granks').innerHTML!==rh)$('#granks').innerHTML=rh;
  const below=V.phase==='end'?endHTML():`
  ${ui.mode==='item'?`<section class="panel"><b>แตะช่องบนสนามที่มีกรอบกระพริบ</b> เพื่อวางของ (ห้ามช่องที่มีแมว หรือติดกับของคนอื่น) <button class="btn sm" data-h="cancel">ยกเลิก</button></section>`:''}
- <div class="acts" style="margin-bottom:4px"><button class="btn main" data-a="roll" ${mine?'':'disabled'}>🎲 เขย่ากระป๋อง<br><small>+1 เหรียญ</small></button>
+ <div class="acts" style="margin-bottom:4px"><button class="btn main rollbtn" data-a="roll" ${mine?'':'disabled'}>🎲 เขย่ากระป๋อง<br><small>สุ่ม 1 ตัวจาก <span class="cats">${V.pool.map(i=>catSVG(i)).join('')}</span> · +1🪙</small></button>
  <button class="btn teal" data-h="final" ${mine?'':'disabled'}>🤫 แทงแชมป์/บ๊วย<br><small>แชมป์ ${V.fw.length} · บ๊วย ${V.fl.length} ใบ</small></button>
  <button class="btn" data-h="item" ${mine?'':'disabled'} style="grid-column:1/3">🐟 วางปลาทู / 💦 ที่ฉีดน้ำ</button></div>
  <section class="panel"><h3>🎟️ ตั๋วแทงผลรอบนี้</h3><div class="tiles">${G.IDS.map(i=>{const st=V.tiles[i]||[];return`<button class="tile ${myBets.some(b=>b.cat===i)?'mine':''}" data-a="tile" data-cat="${i}" ${mine&&st.length?'':'disabled'}>${catSVG(i)}<span>${esc(G.CN[i])}</span><b>${st.length?st[0]:'–'}</b></button>`}).join('')}</div>
  <p class="tiny">แมวที่นำตอนจบรอบ ได้เท่าเลขตั๋ว · ที่ 2 ได้ 1 · นอกนั้น −1</p>
  ${myBets.length||myFinal.length?`<div class="mybets">${myBets.map(b=>`<span class="chip">${catSVG(b.cat)}ตั๋ว ${b.v}</span>`).join('')}${myFinal.map(b=>`<span class="chip">${catSVG(b.cat)}${b.k==='w'?'🏆 แชมป์':'🐢 บ๊วย'}</span>`).join('')}</div>`:''}</section>
- <section class="panel"><h3>ผู้เล่น</h3><ul class="plist">${V.players.map((p,i)=>`<li class="${i===V.turn?'now':''}">${avatar(i)}<span class="dot ${p.conn?'':'off'}"></span><span class="nm">${i===V.turn?'👉 ':''}${esc(p.name)}${p.id===me.id?' (คุณ)':''}</span>${V.bets.filter(b=>b.pid===p.id).map(b=>`<span class="chip" title="ตั๋ว">${catSVG(b.cat)}${b.v}</span>`).join('')}<span class="coins">🪙 ${p.coins}</span></li>`).join('')}</ul></section>
+ <section class="panel"><h3>ผู้เล่น</h3><ul class="plist">${V.players.map((p,i)=>`<li class="${i===V.turn?'now':''}">${avatar(p)}<span class="dot ${p.conn?'':'off'}"></span><span class="nm">${i===V.turn?'👉 ':''}${esc(p.name)}${p.id===me.id?' (คุณ)':''}</span>${V.bets.filter(b=>b.pid===p.id).map(b=>`<span class="chip" title="ตั๋ว">${catSVG(b.cat)}${b.v}</span>`).join('')}<span class="coins">🪙 ${p.coins}</span></li>`).join('')}</ul></section>
  <section class="panel"><h3>เกิดอะไรขึ้นบ้าง</h3><div class="log">${V.log.slice(0,12).map(t=>`<div>${esc(t)}</div>`).join('')}</div></section>
  ${me.host?`<button class="btn sm" data-h="abort">ยกเลิกเกม กลับห้องรอ</button>`:''}`;
  if(below!==lastBelow){$('#gbelow').innerHTML=below;lastBelow=below}
@@ -802,15 +938,17 @@ function drawSheet(){const key=ui.sheet+'|'+ui.slide+'|'+ui.cell+'|'+(ui.sheet==
  if(key===lastSheet)return;lastSheet=key;const g=$('#gsheet');if(g)g.innerHTML=sheetHTML()}
 function effects(){
  const L=V.last;
- if(L&&L.seq!==seenLast){const first=!seenLast;seenLast=L.seq;if(!first){SND.roll();if(L.item)setTimeout(()=>toast(L.item>0?'🐟 เจอปลาทู! วิ่งต่ออีก 1':'💦 โดนฉีดน้ำ! ถอย 1 ไปอยู่ใต้กอง'),900)}}
+ if(L&&L.seq!==seenLast){const first=!seenLast;seenLast=L.seq;if(!first)SND.roll()}
+ const wt=()=>Math.max(0,busyUntil-Date.now());
  // เหรียญเด้ง
  const coins=Object.fromEntries(V.players.map(p=>[p.id,p.coins]));
- if(prevCoins)for(const p of V.players){const d=p.coins-(prevCoins[p.id]??p.coins);if(!d)continue;const el=document.querySelector(`[data-coin="${CSS.escape(p.id)}"]`);if(!el)continue;
-  el.classList.add(d>0?'bump':'drop');flyText((d>0?'+':'')+d+' 🪙',el,d>0?'p':'m');if(d>0&&p.id===V.me.id){const[x,y]=ctr(el);FX.coins(x,y);SND.coin()}}
+ if(prevCoins){const diffs=V.players.map(p=>[p.id,p.coins-(prevCoins[p.id]??p.coins)]).filter(x=>x[1]);
+  if(diffs.length)setTimeout(()=>{for(const[id,d]of diffs){const el=document.querySelector(`[data-coin="${CSS.escape(id)}"]`);if(!el)continue;
+   el.classList.remove('bump','drop');void el.offsetWidth;el.classList.add(d>0?'bump':'drop');flyText((d>0?'+':'')+d+' 🪙',el,d>0?'p':'m');if(d>0&&id===V.me.id){const[x,y]=ctr(el);FX.coins(x,y);SND.coin()}}},wt())}
  prevCoins=coins;
- if(V.sum&&V.sum.seq!==seenSum){const first=!seenSum;seenSum=V.sum.seq;if(!first){SND.bell();setTimeout(()=>{FX.burst(innerWidth/2,innerHeight/2,50);ui.sheet='sum';drawSheet()},1100)}}
- if(V.result&&V.result.seq!==seenRes){const first=!seenRes;seenRes=V.result.seq;if(!first){setTimeout(()=>{banner('FINISH!',G.CN[V.result.rank[0]]+' คว้าแชมป์! 🏆');SND.win();FX.rain(160)},1000)}}
- const mine=isMyTurn();if(mine&&!effects.was){SND.turn();setTimeout(()=>{if(isMyTurn()){const d=document.createElement('div');d.className='banner sm';d.textContent='🐾 ตาคุณ!';document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}},V.last&&V.last.seq===seenLast?1600:0);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}effects.was=mine;
+ if(V.sum&&V.sum.seq!==seenSum){const first=!seenSum;seenSum=V.sum.seq;if(!first){setTimeout(()=>{SND.bell();FX.burst(innerWidth/2,innerHeight/2,50);ui.sheet='sum';drawSheet()},wt()+400)}}
+ if(V.result&&V.result.seq!==seenRes){const first=!seenRes;seenRes=V.result.seq;if(!first){setTimeout(()=>{banner('FINISH!',G.CN[V.result.rank[0]]+' คว้าแชมป์! 🏆');SND.win();FX.rain(160)},wt()+200)}}
+ const mine=isMyTurn();if(mine&&!effects.was){SND.turn();setTimeout(()=>{if(isMyTurn()&&!isBusy()){const d=document.createElement('div');d.className='banner sm';d.textContent='🐾 ตาคุณ!';document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}},wt()+150);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}effects.was=mine;
 }
 function sheetHTML(){
  if(ui.sheet==='howto')return`<div class="sheet" data-h="close"><div>${howtoHTML()}</div></div>`;
@@ -833,7 +971,7 @@ function sheetHTML(){
 function endHTML(){
  const R=V.result;if(!R)return'';const champ=R.rank[0],order=V.players.slice().sort((a,b)=>b.coins-a.coins);
  return`<section class="panel podium"><div class="rays"></div><div class="champ"><div class="cw">${catSVG(champ,'happy')}</div>${trophySVG()}</div><h2>🏆 ${esc(G.CN[champ])} คว้าแชมป์!</h2><p class="sub">รั้งท้าย: ${esc(G.CN[R.rank[R.rank.length-1]])}</p></section>
- <section class="panel"><h3>🪙 ผู้ชนะ: ${order.filter(p=>R.win.includes(p.id)).map(p=>esc(p.name)).join(', ')}</h3>${order.map((p,i)=>`<div class="rank"><span class="n">${R.win.includes(p.id)?'👑':i+1}</span><b style="flex:1">${esc(p.name)}</b><span class="coins">🪙 ${p.coins}</span></div>`).join('')}
+ <section class="panel"><h3>🪙 ผู้ชนะ: ${order.filter(p=>R.win.includes(p.id)).map(p=>esc(p.name)).join(', ')}</h3>${order.map((p,i)=>`<div class="rank"><span class="n">${R.win.includes(p.id)?'👑':i+1}</span>${avatar(p)}<b style="flex:1">${esc(p.name)}</b><span class="coins">🪙 ${p.coins}</span></div>`).join('')}
  ${V.me.host?`<button class="btn main wide" style="margin-top:10px" data-a="again">🔁 เล่นอีกรอบ</button>`:'<p class="sub">รอเจ้าห้องกดเล่นอีกรอบ…</p>'}</section>
  <section class="panel"><h3>อันดับแมว</h3>${R.rank.map((c,i)=>`<div class="rank"><span class="n">${i+1}</span>${catSVG(c,i===0?'happy':i===R.rank.length-1?'sad':'')}<b>${esc(G.CN[c])}</b></div>`).join('')}</section>
  <section class="panel"><h3>ไพ่แชมป์/บ๊วย</h3>${R.final.length?R.final.map(f=>`<div class="rank"><span style="flex:1">${esc(f.name)} ทาย${f.kind==='w'?'แชมป์':'บ๊วย'} <b>${esc(G.CN[f.cat])}</b></span><span class="delta ${f.d>=0?'p':'m'}">${f.d>=0?'+':''}${f.d}</span></div>`).join(''):'<p class="sub">ไม่มีใครแทง</p>'}</section>`}
@@ -846,12 +984,15 @@ document.addEventListener('click',e=>{
  if(b.classList.contains('sheet')&&e.target!==b)return;
  if(b.dataset.a){const m={a:b.dataset.a};if(b.dataset.cat)m.cat=b.dataset.cat;if(b.dataset.pile)m.pile=b.dataset.pile;if(b.dataset.id)m.id=b.dataset.id;if(b.dataset.s)m.s=+b.dataset.s;if(b.dataset.cell)m.cell=+b.dataset.cell;
   if(['roll','tile','final','item'].includes(m.a)&&!isMyTurn())return toast('ยังไม่ถึงตาคุณ');
+  if(['roll','tile','final','item'].includes(m.a)&&isBusy())return toast('รอแมววิ่งเสร็จก่อนนะ');
   if(m.a==='tile'||m.a==='final'){const[x,y]=ctr(b);FX.burst(x,y,14)}
   send(m);return}
  if(b.dataset.cell&&!b.dataset.h){ui.cell=+b.dataset.cell;ui.sheet='side';drawSheet();return}
  const h=b.dataset.h;
  if(h==='host'||h==='join'){const nm=($('#nm').value||'').trim();if(!nm){toast('ใส่ชื่อก่อนนะ');$('#nm').focus();return}myName=nm;LS.set('ww-name',nm);ac();
   if(h==='host')startHost();else{const cd=$('#cd').value.trim().toUpperCase();if(cd.length!==4){toast('รหัสห้องมี 4 ตัว');return}startClient(cd)}}
+ else if(h==='ava'){myAva[b.dataset.k]=+b.dataset.v;LS.set('rc-ava',JSON.stringify(myAva));$('#avaed').innerHTML=avaEditor();SND.tap()}
+ else if(h==='avarnd'){myAva=G.cleanAva({});LS.set('rc-ava',JSON.stringify(myAva));$('#avaed').innerHTML=avaEditor();SND.tap()}
  else if(h==='resume'){ac();startHost(hostSaved())}
  else if(h==='tabplay'){ui.tab='play';ui.sheet=null;if(screen==='home')drawHome();else{lastSheet=null;render()}}
  else if(h==='tabhow'){ui.tab='howto';ui.slide=0;drawHome()}
