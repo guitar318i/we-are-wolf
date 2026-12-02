@@ -36,6 +36,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
 @keyframes cloud{from{transform:translateX(-120px)}to{transform:translateX(460px)}}
 .scene .puff{animation:puff 1s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes puff{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(1.6) translateX(-12px)}}
+.scene .ibeam{transform-origin:200px 0;animation:ib 5s ease-in-out infinite alternate}
+@keyframes ib{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.scene .ieyes{animation:iblink 4s infinite}
+@keyframes iblink{0%,46%,50%,100%{opacity:1}48%{opacity:.1}}
+.scene .iq{transform-box:fill-box;transform-origin:50% 100%;animation:iqm 2s ease-in-out infinite}
+@keyframes iqm{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) translateY(-6px)}}
+.scene .icard{animation:icard 3s ease-in-out infinite alternate}
+@keyframes icard{to{transform:translateY(-8px)}}
 a.game:hover .pic{filter:saturate(1.15)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -104,6 +112,22 @@ a.game:hover .pic{filter:saturate(1.15)}
 <circle cx="48" cy="9" r="1.4" fill="#2a2118"/><path d="M52 12 l-2 .5" stroke="#7a4a3a" stroke-width="1"/>
 <ellipse cx="2" cy="28" rx="5" ry="3" fill="#fff" class="puff" opacity=".7"/></g></g></g></svg></div>
       <div class="txt"><h2>Run Cat Run</h2><p>แมวหมู่บ้านวิ่งแข่งรอบสวน ทายให้แม่นว่าใครเข้าเส้นชัย เก็บเหรียญให้มากที่สุด</p><span class="tag">👥 2–8 คน (มีบอท) · 🕐 15–20 นาที</span></div>
+    </a>
+    <a class="game" href="imposter.html" id="imp">
+      <div class="pic" id="pi"><svg class="scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 250" aria-hidden="true"><defs><linearGradient id="isky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1763"/><stop offset="1" stop-color="#4a2c8f"/></linearGradient>
+<linearGradient id="ibeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="ihood" cx=".5" cy=".3"><stop offset="0" stop-color="#5a3ab0"/><stop offset="1" stop-color="#1c103f"/></radialGradient></defs>
+<rect width="400" height="250" fill="url(#isky)"/>
+<path d="M0 0 H400 V20 Q370 34 340 20 Q310 34 280 20 Q250 34 220 20 Q190 34 160 20 Q130 34 100 20 Q70 34 40 20 Q20 30 0 20Z" fill="#c41f5c"/>
+<rect y="200" width="400" height="50" fill="#1a0f3a"/><path d="M0 200 H400" stroke="#ffc83d" stroke-width="2" opacity=".5"/>
+<g class="ibeam"><path d="M188 0 L212 0 L285 210 L115 210Z" fill="url(#ibeam)"/></g>
+<g class="icard" style="--r:-14deg"><g transform="translate(40 92) rotate(-14)"><rect width="66" height="88" rx="9" fill="#fff"/><rect x="5" y="5" width="56" height="78" rx="6" fill="#f4efff"/><circle cx="33" cy="38" r="15" fill="#e8574f"/><path d="M33 23 v-6" stroke="#6b4a1f" stroke-width="3"/><path d="M34 21 q8 -6 12 0 q-6 4 -12 0Z" fill="#4caf50"/><rect x="14" y="64" width="38" height="7" rx="3" fill="#cfc4ef"/></g></g>
+<g class="icard" style="animation-delay:-1s"><g transform="translate(296 82) rotate(12)"><rect width="66" height="88" rx="9" fill="#fff"/><rect x="5" y="5" width="56" height="78" rx="6" fill="#f4efff"/><circle cx="33" cy="38" r="15" fill="#e8574f"/><path d="M33 23 v-6" stroke="#6b4a1f" stroke-width="3"/><path d="M34 21 q8 -6 12 0 q-6 4 -12 0Z" fill="#4caf50"/><rect x="14" y="64" width="38" height="7" rx="3" fill="#cfc4ef"/></g></g>
+<g transform="translate(150 70) scale(1.7)"><path d="M6 66 Q6 44 18 38 Q8 30 10 18 Q14 2 30 2 Q46 2 50 18 Q52 30 42 38 Q54 44 54 66Z" fill="url(#ihood)"/><ellipse cx="30" cy="24" rx="13" ry="14" fill="#0b0618"/>
+<g class="ieyes"><ellipse cx="24.5" cy="24" rx="3.2" ry="2.2" fill="#ff3d7f"/><ellipse cx="35.5" cy="24" rx="3.2" ry="2.2" fill="#ff3d7f"/><ellipse cx="24.5" cy="24" rx="6" ry="4" fill="#ff3d7f" opacity=".3"/><ellipse cx="35.5" cy="24" rx="6" ry="4" fill="#ff3d7f" opacity=".3"/></g></g>
+<g class="iq"><text x="200" y="66" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="44" fill="#ffc83d" stroke="#3a2600" stroke-width="1.2">?</text></g>
+<text x="200" y="238" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="30" fill="#fff" letter-spacing="2">IMPOSTER <tspan fill="#ffc83d">WHO</tspan><tspan fill="#ff3d7f">?</tspan></text></svg></div>
+      <div class="txt"><h2>Imposter Who?</h2><p>ทุกคนรู้คำลับ ยกเว้นคนหนึ่ง ผลัดกันใบ้ แล้วโหวตจับ Imposter ให้ได้</p><span class="tag">👥 3–12 คน (มีบอท) · 🕐 5–10 นาที/รอบ · 600+ คำ</span></div>
     </a>
   </div>
   <footer>เกมทั้งหมดในเว็บนี้ทำขึ้นเอง ไม่เกี่ยวข้องกับแบรนด์ใด</footer>
