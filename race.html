@@ -120,10 +120,10 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .turn .dots::after{content:'';animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 8px;border-radius:12px;border:2px solid var(--line);background:#fff;font:600 13px Mitr,sans-serif;cursor:pointer;color:var(--ink);transition:transform .15s}
 .tile:not([disabled]):hover{transform:translateY(-3px)}
-.tile svg{width:34px}
+.tile svg{width:30px}
 .tile b{font-size:20px;line-height:1}
 .tile[disabled]{opacity:.4;cursor:default}
 .tile.mine{border-color:var(--acc)}
@@ -146,7 +146,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 @keyframes up{from{transform:translateY(60%)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes fade{from{opacity:0}}
-.pick5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.pick5{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
 .rank{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);animation:slidein .5s both}
 .rank:nth-child(2){animation-delay:.1s}.rank:nth-child(3){animation-delay:.2s}.rank:nth-child(4){animation-delay:.3s}.rank:nth-child(5){animation-delay:.4s}.rank:nth-child(6){animation-delay:.5s}
 .rank svg{width:40px}
@@ -191,8 +191,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .dico{position:absolute;font-size:26px;line-height:1}
 .demo *{animation-duration:var(--d,5s);animation-iteration-count:infinite;animation-timing-function:linear}
 /* slide 1: race */
-.s1 .lane{position:absolute;left:0;right:0;height:16%}
-.s1 .lane .dc{bottom:0;width:11%;animation-name:s1run}
+.s1 .lane{position:absolute;left:0;right:0;height:15%}
+.s1 .lane .dc{bottom:0;width:9.5%;animation-name:s1run}
 .s1 .lane .dc svg{animation:hop .35s ease-in-out infinite}
 @keyframes s1run{0%{left:-12%}100%{left:84%}}
 .s1 .flag{position:absolute;right:4%;top:8%;bottom:8%;width:4%;background:repeating-conic-gradient(#fff 0 25%,#2a2118 0 50%) 0 0/10px 10px;border-radius:3px}
@@ -285,7 +285,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .can .lbl{font:600 11px Mitr,sans-serif;color:#2a2118;align-self:center;margin-right:2px}
 .ranks{background:var(--card);border-radius:14px;padding:8px;margin-top:8px}
 .ranks h4{margin:0 0 4px;font:600 14px Mitr,sans-serif}
-.ranks .rr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ranks .rr{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .ranks .rr>div{display:flex;flex-direction:column;align-items:center;text-align:center;font:600 13px Mitr,sans-serif;line-height:1.15;border-radius:10px;padding:4px 2px;background:#fff}
 .ranks .rr>div.r1{background:#fff1c7}
 .ranks svg{width:36px}
@@ -346,6 +346,10 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .rollbtn small .cats{display:inline-flex;gap:1px;vertical-align:middle}
 .rollbtn small svg{width:18px;background:#fff;border-radius:50%}
 .turnbar.busy{background:#4f9a9a;color:#fff}
+
+.tile{font-size:12px}.tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ranks .rr>div{font-size:12px}.ranks svg{width:32px}
+@media (max-width:520px){.ranks .rr{grid-template-columns:repeat(3,1fr)}.ranks .rr>div{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 4px;text-align:center}.ranks svg{width:30px}.ranks .st{width:100%}}
 </style>
 </head>
 <body>
@@ -356,11 +360,12 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 /* ===== กติกาเกม (รันบนเครื่องเจ้าห้อง) ===== */
 var G=(function(){
 const CATS=[
- {id:'o',n:'ส้มโอ',c:'#f08a24',t:'แมวส้ม'},
- {id:'k',n:'ถ่าน',c:'#2d2b30',t:'แมวดำ'},
- {id:'w',n:'สำลี',c:'#f6f2ea',t:'แมวขาว'},
- {id:'c',n:'สามสี',c:'#f6f2ea',t:'แมวสามสี'},
- {id:'g',n:'เมฆ',c:'#8b9bb0',t:'แมวเทา'}];
+ {id:'b',n:'บรูโน่',c:'#a3abb5',t:'สก็อตติชโฟลด์สีเทาลาย'},
+ {id:'m',n:'มาคัส',c:'#f08a24',t:'สก็อตติชโฟลด์สีส้ม'},
+ {id:'u',n:'บุ๊คโกะ',c:'#f3e6d0',t:'วิเชียรมาศ'},
+ {id:'j',n:'แจสเปอร์',c:'#3b2b24',t:'แมวลายเปรอะ'},
+ {id:'k',n:'ชิคเก้น',c:'#2d2b30',t:'แมวดำ'},
+ {id:'w',n:'มารุ',c:'#f6f2ea',t:'แมวขาว'}];
 const IDS=CATS.map(c=>c.id),CN=Object.fromEntries(CATS.map(c=>[c.id,c.n]));
 const LEN=16,TILES=[5,3,2],FINAL=[8,5,3,2,1],START=3,MAXP=8;
 const P=(S,id)=>S.players.find(p=>p.id===id);
@@ -559,33 +564,48 @@ function avaEditor(){
 
 
 /* ===== ภาพวาดทั้งหมดทำด้วยโค้ด (SVG) ===== */
-const OL=id=>id==='k'?'#000':'#4a3a2c';
+const DARK={k:1,j:1},FOLD={b:1,m:1},PT='#5b4033';
+const OL=id=>DARK[id]?'#000':'#4a3a2c';
+const dieInk=id=>DARK[id]?'#fff':'#2a2118';
+const catCol=id=>id==='w'||id==='u'?'#7a6c58':CAT[id].c;
 function catSVG(id,face){
- const c=CAT[id],fill=c.c,ol=OL(id),eye=id==='k'?'#f6d34a':'#2a2118';
- const patch=id==='c'?`<ellipse cx="24" cy="24" rx="6" ry="4.5" fill="#f08a24"/><ellipse cx="13" cy="27" rx="4" ry="3" fill="#2d2b30"/><path d="M8 9 L9 2 L14 7Z" fill="#f08a24"/><ellipse cx="17" cy="11" rx="3.5" ry="2.6" fill="#2d2b30"/>`:
-  id==='o'?`<path d="M12 22 q6 -2 12 0 M11 27 q7 -2 14 0" stroke="#c4621a" stroke-width="1.6" fill="none"/>`:id==='g'?`<path d="M11 22 q5 -2 10 0" stroke="#6b7a8e" stroke-width="1.4" fill="none"/>`:'';
+ const c=CAT[id],fill=c.c,ol=OL(id),eye=id==='k'?'#f6d34a':id==='u'?'#3f8fe0':id==='j'?'#e8b04a':'#2a2118',dark=DARK[id];
+ const earF=id==='u'?PT:fill;
+ const ears=FOLD[id]?`<path d="M5.2 10 Q5 3.6 11.2 5 Q9.6 8 8 11Z M22.8 10 Q23 3.6 16.8 5 Q18.4 8 20 11Z" fill="${fill}" stroke="${ol}" stroke-width="1.3" stroke-linejoin="round"/>`:
+  `<path d="M6 11 L7.5 1.5 L13 7 Z M15 7 L20.5 1.5 L22 11 Z" fill="${earF}" stroke="${ol}" stroke-width="1.3" stroke-linejoin="round"/>${id==='u'?'':'<path d="M8.5 9 L9 4 L12 7.5Z M16.5 7.5 L19.5 4 L19.6 9Z" fill="#f3a0a0" opacity=".8"/>'}`;
+ const body={
+  b:`<path d="M12 21 q5 -2 10 0 M10.5 25 q8 -2.5 16 0 M13 29 q5 -1.5 10 0" stroke="#6b7480" stroke-width="1.6" fill="none"/>`,
+  m:`<path d="M12 21 q5 -2 10 0 M10.5 25 q8 -2.5 16 0 M13 29 q5 -1.5 10 0" stroke="#c4621a" stroke-width="1.6" fill="none"/>`,
+  u:`<ellipse cx="13" cy="33" rx="3.2" ry="1.7" fill="${PT}"/><ellipse cx="23" cy="33" rx="3.2" ry="1.7" fill="${PT}"/>`,
+  j:`<ellipse cx="23" cy="24" rx="5.5" ry="3.6" fill="#c8682a"/><ellipse cx="14" cy="28" rx="3.2" ry="2" fill="#e0a050"/><circle cx="27" cy="28" r="1.8" fill="#e0a050"/><ellipse cx="18" cy="21.5" rx="2.4" ry="1.4" fill="#a0522a"/>`}[id]||'';
+ const head={
+  b:`<path d="M10.5 6.8 l1 3 l1.5 -2 l1.5 2 l1 -3 M7 13 l-2 .5 M21 13 l2 .5" stroke="#6b7480" stroke-width="1.3" fill="none"/>`,
+  m:`<path d="M10.5 6.8 l1 3 l1.5 -2 l1.5 2 l1 -3" stroke="#c4621a" stroke-width="1.3" fill="none"/>`,
+  u:`<ellipse cx="14" cy="15.3" rx="5.4" ry="4.4" fill="${PT}" opacity=".9"/>`,
+  j:`<ellipse cx="10.5" cy="9.5" rx="3.6" ry="2.6" fill="#c8682a"/><circle cx="18.5" cy="16.5" r="2" fill="#e0a050"/><ellipse cx="17" cy="8" rx="2" ry="1.3" fill="#e0a050"/>`}[id]||'';
  const eyes=face==='sad'?`<path d="M9.5 13.5 q1.5 -1.2 3 0 M15.5 13.5 q1.5 -1.2 3 0" stroke="${eye}" stroke-width="1.3" fill="none"/>`:
-  face==='happy'?`<path d="M9.5 13.5 q1.5 1.4 3 0 M15.5 13.5 q1.5 1.4 3 0" stroke="${eye}" stroke-width="1.4" fill="none"/>`:
-  `<ellipse cx="11" cy="13" rx="1.5" ry="2" fill="${eye}"/><ellipse cx="17" cy="13" rx="1.5" ry="2" fill="${eye}"/><circle cx="11.5" cy="12.3" r=".5" fill="#fff"/><circle cx="17.5" cy="12.3" r=".5" fill="#fff"/>`;
- return`<svg viewBox="0 0 40 36" aria-label="${c.n}"><path d="M28 29 q10 -1 8 -13" stroke="${fill}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M28 29 q10 -1 8 -13" stroke="${ol}" stroke-opacity=".35" stroke-width="1" fill="none"/>
-<ellipse cx="19" cy="26" rx="12" ry="8" fill="${fill}" stroke="${ol}" stroke-width="1.3"/>
-<path d="M6 11 L7.5 1.5 L13 7 Z M15 7 L20.5 1.5 L22 11 Z" fill="${fill}" stroke="${ol}" stroke-width="1.3" stroke-linejoin="round"/>
-<circle cx="14" cy="13" r="8.5" fill="${fill}" stroke="${ol}" stroke-width="1.3"/>${patch}
-<path d="M8.5 9 L9 4 L12 7.5Z M16.5 7.5 L19.5 4 L19.6 9Z" fill="#f3a0a0" opacity=".8"/>${eyes}
-<ellipse cx="9" cy="16.5" rx="1.6" ry="1" fill="#f59a9a" opacity=".55"/><ellipse cx="19" cy="16.5" rx="1.6" ry="1" fill="#f59a9a" opacity=".55"/>
-<path d="M13 16 l1 1 l1 -1 M14 17 q-1.5 1.6 -3 .6 M14 17 q1.5 1.6 3 .6" stroke="${id==='k'?'#bbb':'#7a4a3a'}" stroke-width=".9" fill="${id==='k'?'#bbb':'#e88'}"/>
-<path d="M5 15 l-4 -1 M5 17 l-4 1 M23 15 l4 -1 M23 17 l4 1" stroke="${id==='k'?'#888':'#7a6a5a'}" stroke-width=".7"/></svg>`}
+  face==='happy'?`<path d="M9.5 13.5 q1.5 1.4 3 0 M15.5 13.5 q1.5 1.4 3 0" stroke="${id==='u'?'#fff':eye}" stroke-width="1.4" fill="none"/>`:
+  `<ellipse cx="11" cy="13" rx="${FOLD[id]?1.8:1.5}" ry="${FOLD[id]?2.2:2}" fill="${eye}"/><ellipse cx="17" cy="13" rx="${FOLD[id]?1.8:1.5}" ry="${FOLD[id]?2.2:2}" fill="${eye}"/><circle cx="11.5" cy="12.3" r=".55" fill="#fff"/><circle cx="17.5" cy="12.3" r=".55" fill="#fff"/>`;
+ const nose=dark||id==='u'?'#c9a0a0':'#7a4a3a',whisk=dark||id==='u'?'#999':'#7a6a5a';
+ const tail=id==='u'?PT:fill;
+ return`<svg viewBox="0 0 40 36" aria-label="${c.n}"><path d="M28 29 q10 -1 8 -13" stroke="${tail}" stroke-width="4.5" fill="none" stroke-linecap="round"/>${id==='b'||id==='m'?`<path d="M33 27 l2 1 M35.5 22 l2 .5 M36 18 l2 0" stroke="${id==='b'?'#6b7480':'#c4621a'}" stroke-width="1.4"/>`:''}
+<ellipse cx="19" cy="26" rx="12" ry="8" fill="${fill}" stroke="${ol}" stroke-width="1.3"/>${body}
+${ears}<circle cx="14" cy="13" r="${FOLD[id]?9:8.5}" fill="${fill}" stroke="${ol}" stroke-width="1.3"/>${head}${eyes}
+${dark?'':`<ellipse cx="9" cy="16.5" rx="1.6" ry="1" fill="#f59a9a" opacity=".55"/><ellipse cx="19" cy="16.5" rx="1.6" ry="1" fill="#f59a9a" opacity=".55"/>`}
+<path d="M13 16 l1 1 l1 -1 M14 17 q-1.5 1.6 -3 .6 M14 17 q1.5 1.6 3 .6" stroke="${nose}" stroke-width=".9" fill="${dark||id==='u'?'#c9a0a0':'#e88'}"/>
+<path d="M5 15 l-4 -1 M5 17 l-4 1 M23 15 l4 -1 M23 17 l4 1" stroke="${whisk}" stroke-width=".7"/></svg>`}
 /* แมววิ่งด้านข้าง */
 function catRun(id,x,y,s){
- const c=CAT[id],f=c.c,ol=OL(id);
- const patch=id==='c'?`<ellipse cx="24" cy="15" rx="6" ry="4" fill="#f08a24"/><ellipse cx="15" cy="18" rx="3.5" ry="2.5" fill="#2d2b30"/><circle cx="45" cy="9" r="3" fill="#2d2b30"/>`:id==='o'?`<path d="M20 11 v10 M26 10 v11 M32 11 v9" stroke="#c4621a" stroke-width="1.8"/>`:'';
- return`<g transform="translate(${x} ${y}) scale(${s||1})"><g class="runner"><path d="M11 15 q-9 -3 -8 -13" stroke="${f}" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path d="M17 20 L7 27 M20 21 L14 31 M36 20 L46 27 M33 21 L38 31" stroke="${f}" stroke-width="4" stroke-linecap="round"/>
+ const c=CAT[id],f=c.c,ol=OL(id),pt=id==='u'?PT:f;
+ const patch={b:`<path d="M20 11 v10 M26 10 v11 M32 11 v9" stroke="#6b7480" stroke-width="1.8"/>`,m:`<path d="M20 11 v10 M26 10 v11 M32 11 v9" stroke="#c4621a" stroke-width="1.8"/>`,
+  j:`<ellipse cx="24" cy="15" rx="6" ry="4" fill="#c8682a"/><ellipse cx="15" cy="18" rx="3.5" ry="2.5" fill="#e0a050"/><circle cx="33" cy="13" r="2" fill="#e0a050"/>`}[id]||'';
+ const ears=FOLD[id]?`<path d="M39 6 Q40 1 45 3 Q43 5 42 7Z M46 4 Q50 1 51 6 Q49 6 48 7Z" fill="${f}" stroke="${ol}" stroke-width="1.2"/>`:`<path d="M39 7 L40 -1 L45 4Z M46 4 L50 -2 L51 7Z" fill="${pt}" stroke="${ol}" stroke-width="1.2" stroke-linejoin="round"/>`;
+ return`<g transform="translate(${x} ${y}) scale(${s||1})"><g class="runner"><path d="M11 15 q-9 -3 -8 -13" stroke="${pt}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M17 20 L7 27 M20 21 L14 31 M36 20 L46 27 M33 21 L38 31" stroke="${pt}" stroke-width="4" stroke-linecap="round"/>
 <path d="M17 20 L7 27 M20 21 L14 31 M36 20 L46 27 M33 21 L38 31" stroke="${ol}" stroke-opacity=".3" stroke-width="1"/>
 <ellipse cx="26" cy="16" rx="15" ry="7" fill="${f}" stroke="${ol}" stroke-width="1.2"/>${patch}
-<path d="M39 7 L40 -1 L45 4Z M46 4 L50 -2 L51 7Z" fill="${f}" stroke="${ol}" stroke-width="1.2" stroke-linejoin="round"/>
-<circle cx="45" cy="10" r="7.5" fill="${f}" stroke="${ol}" stroke-width="1.2"/>${id==='c'?'<circle cx="45" cy="9" r="3" fill="#2d2b30"/>':''}
-<circle cx="48" cy="9" r="1.4" fill="${id==='k'?'#f6d34a':'#2a2118'}"/><path d="M52 12 l-2 .5" stroke="#7a4a3a" stroke-width="1"/>
+${ears}<circle cx="45" cy="10" r="7.5" fill="${f}" stroke="${ol}" stroke-width="1.2"/>${id==='u'?`<ellipse cx="48" cy="11.5" rx="4.2" ry="4" fill="${PT}"/>`:id==='j'?'<circle cx="43" cy="8" r="3" fill="#c8682a"/>':''}
+<circle cx="48" cy="9" r="1.4" fill="${id==='k'?'#f6d34a':id==='u'?'#3f8fe0':id==='j'?'#e8b04a':'#2a2118'}"/><path d="M52 12 l-2 .5" stroke="#7a4a3a" stroke-width="1"/>
 <ellipse cx="2" cy="28" rx="5" ry="3" fill="#fff" class="puff" opacity=".7"/></g></g>`}
 function logoSVG(){
  return`<svg class="logo-svg" viewBox="0 0 400 130" aria-label="Run Cat Run"><g class="speed" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"><line x1="20" y1="48" x2="60" y2="48"/><line x1="8" y1="66" x2="52" y2="66"/><line x1="22" y1="84" x2="56" y2="84"/></g>
@@ -611,7 +631,7 @@ ${house(18,152,58,'#f6e6cf','#5aa9a6')}${house(96,150,66,'#f4cbb0','#4f9a9a',1)}
 ${fence}<rect y="168" width="400" height="62" fill="#7cc06a"/><rect y="182" width="400" height="34" fill="url(#road)"/>
 <g stroke="#c98f63" stroke-width="1.2" opacity=".6">${Array.from({length:20},(_,i)=>`<line x1="${i*20+10}" y1="182" x2="${i*20+10}" y2="216"/>`).join('')}<line x1="0" y1="199" x2="400" y2="199"/></g>
 <rect x="352" y="182" width="16" height="34" fill="#fff"/><g fill="#2a2118">${[0,1,2,3].map(r=>[0,1].map(c=>(r+c)%2?`<rect x="${352+c*8}" y="${182+r*8.5}" width="8" height="8.5"/>`:'').join('')).join('')}</g>
-<g class="pack">${catRun('k',40,176,1.05)}${catRun('w',95,180,1.05)}${catRun('c',150,175,1.05)}${catRun('g',205,181,1.05)}${catRun('o',262,174,1.15)}</g></svg>`}
+<g class="pack">${[['k',14,178],['w',62,181],['j',110,176],['u',158,180],['b',206,177],['m',256,174]].map(([i,x,y])=>catRun(i,x,y,.98)).join('')}</g></svg>`}
 function parkSVG(){
  return`<svg class="park" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#74b562"/>
 <g fill="#86c472">${Array.from({length:30},(_,i)=>`<circle cx="${(i*37)%100}" cy="${(i*53)%100}" r="${1+(i%3)}"/>`).join('')}</g>
@@ -734,25 +754,25 @@ function send(m){SND.tap();ui.mode=null;ui.sheet=null;
 const dc=(id,cls,st)=>`<div class="dc ${cls||id}" style="${st||''}">${catSVG(id)}</div>`;
 const track=(n,extra)=>`<div class="dtrack ${extra||''}">${Array.from({length:n},(_,i)=>`<div class="${i===n-1&&extra==='fin'?'fl':''}"></div>`).join('')}</div>`;
 const SLIDES=[
- {t:'🏁 เป้าหมายของเกม',x:'แมว 5 ตัววิ่งแข่งรอบสวนกลางหมู่บ้าน แต่ <b>คุณไม่ได้คุมแมว!</b> คุณคือกองเชียร์ที่คอยแทงว่าแมวตัวไหนจะนำ ใครเก็บ <b>🪙 เหรียญ</b> ได้มากที่สุดตอนจบเกม คือผู้ชนะ',
-  d:()=>`<div class="demo s1"><div class="flag"></div>${['o','k','w','c','g'].map((id,i)=>`<div class="lane" style="top:${6+i*17}%">${dc(id,'','--d:'+(3.2+((i*7)%5)*.45)+'s;animation-delay:-'+i*.7+'s')}</div>`).join('')}</div>`},
+ {t:'🏁 เป้าหมายของเกม',x:'แมว 6 ตัววิ่งแข่งรอบสวนกลางหมู่บ้าน แต่ <b>คุณไม่ได้คุมแมว!</b> คุณคือกองเชียร์ที่คอยแทงว่าแมวตัวไหนจะนำ ใครเก็บ <b>🪙 เหรียญ</b> ได้มากที่สุดตอนจบเกม คือผู้ชนะ',
+  d:()=>`<div class="demo s1"><div class="flag"></div>${G.IDS.map((id,i)=>`<div class="lane" style="top:${4+i*15.5}%">${dc(id,'','--d:'+(3.2+((i*7)%5)*.45)+'s;animation-delay:-'+i*.7+'s')}</div>`).join('')}</div>`},
  {t:'🎲 เขย่ากระป๋อง',x:'เขย่ากระป๋องอาหารแมว ลูกเต๋าสีของแมวตัวหนึ่งจะเด้งออกมา แมวตัวนั้นวิ่ง <b>1-3 ช่อง</b> คนเขย่าได้ <b>+1 เหรียญ</b> ทันที แมวแต่ละตัววิ่งได้รอบละ 1 ครั้ง',
-  d:()=>`<div class="demo s2" style="--d:4s">${track(6)}${tinSVG()}<div class="die">2</div>${dc('o')}<div class="dl coin">+1 🪙</div></div>`},
+  d:()=>`<div class="demo s2" style="--d:4s">${track(6)}${tinSVG()}<div class="die">2</div>${dc('m','o')}<div class="dl coin">+1 🪙</div></div>`},
  {t:'🐾 ขี่หลังกัน!',x:'ถ้าแมวไปตกช่องที่มีแมวอยู่แล้ว จะ <b>ขึ้นไปขี่หลัง</b> ตัวบนสุดถือว่านำ และเวลาตัวล่างวิ่ง <b>จะแบกตัวบนไปด้วย</b> ตัวที่อยู่หลังสุดจึงอาจแซงขึ้นมาได้!',
-  d:()=>`<div class="demo s3">${track(6)}${dc('g')}${dc('o')}<div class="dl l1">ขี่หลัง! ส้มโอนำ</div><div class="dl l2">เมฆวิ่ง แบกส้มโอไปด้วย!</div></div>`},
+  d:()=>`<div class="demo s3">${track(6)}${dc('b','g')}${dc('m','o')}<div class="dl l1">ขี่หลัง! มาคัสนำ</div><div class="dl l2">บรูโน่วิ่ง แบกมาคัสไปด้วย!</div></div>`},
  {t:'🎟️ แทงผลรอบ',x:'หยิบตั๋วของแมวที่คิดว่าจะ <b>นำตอนจบรอบ</b> ใบแรกได้ 5 ใบต่อไป 3 และ 2 ยิ่งแทงเร็วยิ่งได้มาก แต่ข้อมูลน้อยกว่า!',
   d:()=>`<div class="demo s4 tall"><div class="tk t2">2</div><div class="tk t3">3</div><div class="tk t5">5</div><div class="pbox" style="left:40%">คุณ</div><div class="pbox" style="left:69%">เพื่อน</div>
   <div class="res"><span>ที่ 1 → +ตามตั๋ว</span><span>ที่ 2 → +1</span><span>ไม่ติด → −1</span></div></div>`},
  {t:'🤫 แทงแชมป์ / บ๊วย',x:'แอบวางไพ่แมว 1 ตัว ทายว่าใคร <b>ชนะ</b> หรือ <b>รั้งท้าย</b> ตอนจบเกม ไม่มีใครเห็นไพ่ของคุณ ทายถูกยิ่ง <b>วางก่อนยิ่งได้มาก</b> (8, 5, 3, 2, 1) ทายผิด −1',
-  d:()=>`<div class="demo s5 tall"><div class="pile"></div><div class="fc a">${catSVG('o')}</div><div class="fc b">${catSVG('o')}</div><div class="fc c">${catSVG('k')}</div>
+  d:()=>`<div class="demo s5 tall"><div class="pile"></div><div class="fc a">${catSVG('m')}</div><div class="fc b">${catSVG('m')}</div><div class="fc c">${catSVG('k')}</div>
   <div class="who" style="left:8%">กีต้าร์</div><div class="who" style="left:44%">เพื่อน</div><div class="who" style="left:80%">บอท</div>
-  <div class="pt" style="left:31%;color:#2f8a3b">+8</div><div class="pt" style="left:46%;color:#2f8a3b">+5</div><div class="pt" style="left:60%;color:#c23a2a">−1</div></div><p class="tiny" style="text-align:center">สมมติ ส้มโอเป็นแชมป์</p>`},
+  <div class="pt" style="left:31%;color:#2f8a3b">+8</div><div class="pt" style="left:46%;color:#2f8a3b">+5</div><div class="pt" style="left:60%;color:#c23a2a">−1</div></div><p class="tiny" style="text-align:center">สมมติ มาคัสเป็นแชมป์</p>`},
  {t:'🐟 ปลาทู & 💦 ที่ฉีดน้ำ',x:'วางของลงสนามได้คนละ 1 ชิ้น <b>ปลาทู</b>: แมวที่ตกช่องนี้วิ่งต่อ +1 · <b>ที่ฉีดน้ำ</b>: ตกใจถอย −1 แล้วไป <b>อยู่ใต้กอง</b> ใครตกช่องนี้ เจ้าของของได้ +1 เหรียญ',
-  d:()=>`<div class="demo s6 s6a" style="aspect-ratio:3/1;margin-bottom:6px">${track(6)}<div class="dico fish">🐟</div>${dc('o')}<div class="dl lab">🐟 วิ่งต่อ +1</div></div>
-  <div class="demo s6 s6b" style="aspect-ratio:3/1">${track(6)}<div class="dico water">💦</div>${dc('w')}${dc('k')}<div class="dl lab">💦 ถอยไปอยู่ใต้สำลี</div></div>`},
+  d:()=>`<div class="demo s6 s6a" style="aspect-ratio:3/1;margin-bottom:6px">${track(6)}<div class="dico fish">🐟</div>${dc('m','o')}<div class="dl lab">🐟 วิ่งต่อ +1</div></div>
+  <div class="demo s6 s6b" style="aspect-ratio:3/1">${track(6)}<div class="dico water">💦</div>${dc('w')}${dc('k')}<div class="dl lab">💦 ถอยไปอยู่ใต้มารุ</div></div>`},
  {t:'🏆 จบรอบ & จบเกม',x:'',
-  d:()=>`<div class="demo s7 tall" style="background:radial-gradient(circle,#fff5d6,#f5c542 120%)"><div class="champ"><div class="cw">${catSVG('o','happy')}</div>${trophySVG()}</div></div>
-  <ul class="howlist"><li><b>จบรอบ</b> = แมววิ่งครบ 5 ตัว → จ่ายเหรียญตั๋ว แล้วเริ่มรอบใหม่ (ตั๋วและของในสนามรีเซ็ต)</li><li><b>จบเกม</b> = แมวตัวแรกข้ามเส้นชัย 🏁 → จ่ายตั๋วรอบสุดท้าย + ไพ่แชมป์/บ๊วย</li><li>เหรียญมากสุดชนะ! 🪙 เคล็ดลับ: เขย่ากระป๋องได้เหรียญชัวร์ แต่แทงเก่งได้เยอะกว่า</li></ul>`}];
+  d:()=>`<div class="demo s7 tall" style="background:radial-gradient(circle,#fff5d6,#f5c542 120%)"><div class="champ"><div class="cw">${catSVG('m','happy')}</div>${trophySVG()}</div></div>
+  <ul class="howlist"><li><b>จบรอบ</b> = แมววิ่งครบ 6 ตัว → จ่ายเหรียญตั๋ว แล้วเริ่มรอบใหม่ (ตั๋วและของในสนามรีเซ็ต)</li><li><b>จบเกม</b> = แมวตัวแรกข้ามเส้นชัย 🏁 → จ่ายตั๋วรอบสุดท้าย + ไพ่แชมป์/บ๊วย</li><li>เหรียญมากสุดชนะ! 🪙 เคล็ดลับ: เขย่ากระป๋องได้เหรียญชัวร์ แต่แทงเก่งได้เยอะกว่า</li></ul>`}];
 function howtoHTML(){
  const i=Math.max(0,Math.min(SLIDES.length-1,ui.slide)),s=SLIDES[i];
  return`<div class="howto"><h3>${s.t}</h3>${s.d()}${s.x?`<p class="txt">${s.x}</p>`:''}
@@ -818,9 +838,9 @@ function boardHTML(){
  const L=V.last;
  if(V.phase==='end')return h+`<div class="mid">${parkSVG()}<div class="rd" style="position:absolute;top:8px;left:0;right:0">🏁 เข้าเส้นชัย!</div></div>`;
  const fresh=L&&L.seq!==seenLast&&seenLast;
- return h+`<div class="mid">${parkSVG()}<div class="rd">รอบที่ ${V.round} · วิ่งแล้ว ${5-V.pool.length}/5 ตัว</div>
+ return h+`<div class="mid">${parkSVG()}<div class="rd">รอบที่ ${V.round} · วิ่งแล้ว ${G.IDS.length-V.pool.length}/${G.IDS.length} ตัว</div>
   ${L?`<div class="who">${esc(nameOf(L.pid))} เขย่าได้</div>`:''}
-  <div class="dicebox">${tinSVG().replace('class="tin"',`class="tin ${fresh?'shake':''}"`)}${L?`<div class="die ${fresh?'roll':''}" style="background:${CAT[L.cat].c};color:${L.cat==='k'?'#fff':'#2a2118'}">${L.v}</div><span class="bigcat ${fresh?'pop':''}">${catSVG(L.cat)}</span>`:''}</div>
+  <div class="dicebox">${tinSVG().replace('class="tin"',`class="tin ${fresh?'shake':''}"`)}${L?`<div class="die ${fresh?'roll':''}" style="background:${CAT[L.cat].c};color:${dieInk(L.cat)}">${L.v}</div><span class="bigcat ${fresh?'pop':''}">${catSVG(L.cat)}</span>`:''}</div>
   ${L?`<div class="go ${fresh?'late':''}">${esc(G.CN[L.cat])} วิ่ง ${L.v} ช่อง!</div>`:'<div class="go" style="font-size:14px">เขย่ากระป๋องเพื่อเริ่ม!</div>'}
   <div class="can" title="แมวที่ยังไม่ได้วิ่งรอบนี้"><span class="lbl">ยังไม่วิ่ง:</span>${V.pool.length?V.pool.map(i=>`<span>${catSVG(i)}</span>`).join(''):'<span class="lbl">ครบแล้ว</span>'}</div></div>`}
 
@@ -833,7 +853,7 @@ function rollShow(L,group,pool){
  document.querySelectorAll('.rollshow,.banner.sm').forEach(e=>e.remove());
  const bd=$('#board');if(bd){const r=bd.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+40)bd.scrollIntoView({behavior:RM?'auto':'smooth',block:r.height>innerHeight?'start':'center'})}
  const roller=V.players.find(p=>p.id===L.pid)||{},cand=(pool&&pool.length?pool:G.IDS).slice();if(!cand.includes(L.cat))cand.push(L.cat);
- const col=L.cat==='w'||L.cat==='c'?'#7a6c58':CAT[L.cat].c;
+ const col=catCol(L.cat);
  const d=document.createElement('div');d.className='rollshow';
  d.innerHTML=`<div class="card"><div class="who">${avatar(roller)}${esc(roller.name||'?')} เขย่ากระป๋อง!</div>
   <div class="stage">${tinSVG().replace('class="tin"','class="tin go"')}<div class="slot spin">${catSVG(cand[0])}</div></div>
@@ -845,7 +865,7 @@ function rollShow(L,group,pool){
   if(!d.isConnected)return;
   if(t>=SHOW-260){
    slot.classList.remove('spin');slot.innerHTML=catSVG(L.cat,'happy');slot.classList.add('hit');d.querySelector('.tin').classList.remove('go');
-   d.querySelector('.stage').insertAdjacentHTML('beforeend',`<div class="die" style="background:${CAT[L.cat].c};color:${L.cat==='k'?'#fff':'#2a2118'}">${L.v}</div>`);
+   d.querySelector('.stage').insertAdjacentHTML('beforeend',`<div class="die" style="background:${CAT[L.cat].c};color:${dieInk(L.cat)}">${L.v}</div>`);
    d.querySelectorAll('.pool span').forEach(s=>s.classList.toggle('hit',s.dataset.pc===L.cat));
    const carry=group.filter(c=>c!==L.cat);
    d.querySelector('.msg').innerHTML=`<span style="color:${col}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}`;
@@ -877,7 +897,7 @@ function callout(L,group){
  document.querySelectorAll('.callout').forEach(e=>e.remove());
  const d=document.createElement('div');d.className='callout';
  const carry=group.filter(c=>c!==L.cat);
- d.innerHTML=`${catSVG(L.cat)}<div>🎲 ${esc(nameOf(L.pid))} เขย่าได้ → <span style="color:${L.cat==='k'?'#ffd56a':CAT[L.cat].c}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}${L.item?`<small>${L.item>0?'🐟 เจอปลาทู วิ่งต่อ +1':'💦 โดนฉีดน้ำ ถอย −1 ไปอยู่ใต้กอง'}</small>`:''}</div>`;
+ d.innerHTML=`${catSVG(L.cat)}<div>🎲 ${esc(nameOf(L.pid))} เขย่าได้ → <span style="color:${L.cat==='k'||L.cat==='j'?'#ffd56a':CAT[L.cat].c}">${esc(G.CN[L.cat])}</span> วิ่ง ${L.v} ช่อง!${carry.length?`<small>🐾 แบก ${carry.map(c=>esc(G.CN[c])).join(', ')} ที่ขี่หลังอยู่ไปด้วย</small>`:''}${L.item?`<small>${L.item>0?'🐟 เจอปลาทู วิ่งต่อ +1':'💦 โดนฉีดน้ำ ถอย −1 ไปอยู่ใต้กอง'}</small>`:''}</div>`;
  document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
 function hopAnim(el,id,old,p,gi,L,base,gn){
  const pts=[],land=base.i+L.v;
